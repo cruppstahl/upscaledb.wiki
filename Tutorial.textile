@@ -66,5 +66,6 @@ h2. Table of Contents
 ** Committing a Transaction 
 ** Aborting a Transaction 
 * Approximate Matching [[Tut15 Approximate Matching]]
+* Accessing Remote Databases [[Tut18 Remote Databases]]
 * The C++ API [[Tut16 The C++ API]]
 * Troubleshooting [[Tut17 Troubleshooting]]
