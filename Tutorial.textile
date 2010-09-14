@@ -1,0 +1,11 @@
+h1. A Tutorial Book for hamsterdb Embedded Storage.
+
+Copyright © 2007-2010 Christoph Rupp
+
+This tutorial is a WORK IN PROGRESS. Do not consider it as a finished document.
+
+Feedback and comments are always welcome. Please send them to contact@hamsterdb.com.
+
+Permission is granted to copy, distribute and/or modify this document under the terms of the GNU Free Documentation License, Version 1.1 or any later version published by the Free Software Foundation; with Invariant Sections being "The GNU Free Documentation License", with no Front- Cover Texts, and with no Back-Cover Texts. A copy of the license is included in the section entitled "GNU Free Documentation License".
+
+h2. Table of Contents
