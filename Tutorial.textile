@@ -11,60 +11,60 @@ Permission is granted to copy, distribute and/or modify this document under the 
 h2. Table of Contents
 
 * Introduction [[Tut01 Introduction]]
-** What is hamsterdb Embedded Storage? What is hamsterdb?
-** Material Covered Material Covered
-** Conventions Used in this Tutorial Conventions Used in this Tutorial
-** More Documentation on hamsterdb Embedded Storage More Documentation on hamsterdb
-** Obtaining the Most Recent Versions Obtaining the Most Recent Versions
-** hamsterdb Embedded Storage Licensing hamsterdb Licensing
-* Getting Started Getting Started
-** Building for UNIX/POSIX systems Building for UNIX/POSIX systems
-** Building for Microsoft Windows Building for Microsoft Windows
-** Porting hamsterdb Embedded Storage to Other Platforms Porting hamsterdb to Other Platforms
-* Creating a Database Creating a Database
-** Creating an In-Memory Database Creating an In-Memory Database
-** Creating a Record Number Database Creating a Record Number Database
-* Opening a Database Opening a Database
-* Changing the Default Key Sorting Changing the Default Key Sorting
-** The Prefix Comparison Function The Prefix Comparison Function
-* Inserting Database Items Inserting Database Items
-* Deleting Database Items Deleting Database Items
-* Looking up Database Items Looking up Database Items
-* Working with Partial Access Working with Partial Access
-* Working with Database Cursors Working with Database Cursors
-** Creating a Database Cursor Creating a Database Cursor
-** Moving Database Cursors Moving Database Cursors
-** Inserting Database Items with Cursors Inserting Database Items with Cursors
-** Looking up Database Items with Cursors Looking up Database Items with Cursors
-** Overwriting Database Items with Cursors Overwriting Database Items with Cursors
-** Deleting Database Items with Cursors Deleting Database Items with Cursors
-** Cloning a Database Cursor Cloning a Database Cursor
-** Closing a Database Cursor Closing a Database Cursor
-* Closing a Database Closing a Database
-* Working with Database Environments Working with Database Environments
-** Creating a new Environment Creating a new Environment
-*** Creating In-Memory Environments Creating In-Memory Environments
+** What is hamsterdb Embedded Storage?
+** Material Covered
+** Conventions Used in this Tutorial
+** More Documentation on hamsterdb Embedded Storage 
+** Obtaining the Most Recent Versions
+** hamsterdb Embedded Storage Licensing
+* Getting Started [[Tut02 Getting Started]]
+** Building for UNIX/POSIX systems
+** Building for Microsoft Windows
+** Porting hamsterdb Embedded Storage to Other Platforms
+* Creating a Database [[Tut03 Creating a Database]]
+** Creating an In-Memory Database 
+** Creating a Record Number Database 
+* Opening a Database [[Tut04 Opening a Database]]
+* Changing the Default Key Sorting [[Tut05 Changing the Key Sorting]]
+** The Prefix Comparison Function 
+* Inserting Database Items [[Tut06 Inserting Database Items]]
+* Deleting Database Items [[Tut07 Deleting Database Items]]
+* Looking up Database Items [[Tut08 Looking up Database Items]]
+* Working with Partial Access [[Tut09 Working with Partial Access]]
+* Working with Database Cursors [[Tut10 Working with Database Cursors]]
+** Creating a Database Cursor 
+** Moving Database Cursors 
+** Inserting Database Items with Cursors
+** Looking up Database Items with Cursors 
+** Overwriting Database Items with Cursors
+** Deleting Database Items with Cursors
+** Cloning a Database Cursor
+** Closing a Database Cursor
+* Closing a Database [[Tut11 Closing a Database]]
+* Working with Database Environments [[Tut12 Working with Database Environments]]
+** Creating a new Environment 
+*** Creating In-Memory Environments 
 ** Opening an Environment Opening an Environment
-** Creating a Database in an Environment Creating a Database in an Environment
-** Opening a Database in an Environment Opening a Database in an Environment
-** Renaming a Database in an Environment Renaming a Database in an Environment
-** Removing a Database from an Environment Removing a Database from an Environment
-** Closing an Environment Closing an Environment
-* Working with Duplicate Keys Working with Duplicate Keys
-** Enabling Duplicate Keys Enabling Duplicate Keys
-** Inserting Duplicate Keys Inserting Duplicate Keys
-** Traversing Duplicate Keys Traversing Duplicate Keys
-** Replacing Duplicate Keys Replacing Duplicate Keys
-** Get the Number of Duplicate Keys Get the Number of Duplicate Keys
-** Deleting Duplicate Keys Deleting Duplicate Keys
-** Sort order of Duplicate Keys Sort order of Duplicate Keys
-* Working with Transactions Working with Transactions
-** Transaction support in hamsterdb Embedded Storage Transaction support in hamsterdb
-** Enabling Transactions Enabling Transactions
-** Beginning a new Transaction Beginning a new Transaction
-** Using Transactions Using Transactions
-** Committing a Transaction Committing a Transaction
-** Aborting a Transaction Aborting a Transaction
-* Approximate Matching Approximate Matching
-* The C++ API The C++ API
-* Troubleshooting Troubleshooting
+** Creating a Database in an Environment 
+** Opening a Database in an Environment 
+** Renaming a Database in an Environment 
+** Removing a Database from an Environment 
+** Closing an Environment 
+* Working with Duplicate Keys [[Tut13 Working with Duplicate Keys]]
+** Enabling Duplicate Keys 
+** Inserting Duplicate Keys 
+** Traversing Duplicate Keys 
+** Replacing Duplicate Keys 
+** Get the Number of Duplicate Keys 
+** Deleting Duplicate Keys 
+** Sort order of Duplicate Keys 
+* Working with Transactions [[Tut14 Working with Transactions]]
+** Transaction support in hamsterdb Embedded Storage 
+** Enabling Transactions 
+** Beginning a new Transaction 
+** Using Transactions 
+** Committing a Transaction 
+** Aborting a Transaction 
+* Approximate Matching [[Tut15 Approximate Matching]]
+* The C++ API [[Tut16 The C++ API]]
+* Troubleshooting [[Tut17 Troubleshooting]]
