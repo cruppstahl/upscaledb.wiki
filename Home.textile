@@ -1,4 +1,4 @@
-h3.Welcome to the *hamsterdb* wiki!
+h1. Welcome to the *hamsterdb* wiki!
 
 Piece by piece some parts of the hamsterdb documentation will move to this wiki. 
 
