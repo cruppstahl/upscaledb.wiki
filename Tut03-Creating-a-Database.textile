@@ -17,10 +17,36 @@ ham_create_ex(ham_db_t *db, const char *filename, ham_u32_t flags,
 
 "API reference: ham_create_ex":http://hamsterdb.com/public/scripts/html_www/group__ham__database.html#ga24245a31681e5987a0d71c04ff953ea3
 
-@ham_create_ex@ receives several obvious parameters (filename, flags and the file mode) and a list of non-obvious ones in @param@. These non-obvious parameters include page size, cache size and other settings which are only needed for andvanced usage. The API reference and the FAQ have more information about them.
+@ham_create_ex@ receives several obvious parameters (filename, flags and the file mode) and a list of non-obvious ones in @param@. These non-obvious parameters include page size, cache size and other settings which are only needed for andvanced usage. The API reference and the FAQ have more information about them. You can just set this parameter to __NULL__ if they are not required.
+
+The @filename@ parameter is a filename of the Database file which will be created. The filename can be either absolute or relative to the working directory of your application. If it starts with __http://__ then hamsterdb will automatically connect to a remote server and try to open the Database remotely. A filename can be __NULL__ if an In-Memory Database is created (see below).
+
+The @flags@ parameter is a bit-wise ORed list of flags; they are optional and can be set to zero. The API reference has a list of available flags - i.e. whether the Database will be In-Memory (HAM_IN_MEMORY_DB), Transactions are enabled (HAM_ENABLE_TRANSACTIONS) etc.
 
 A similar function, @ham_create@, is deprecated. Use @ham_create_ex@ instead.
 
 The @mode@ specifies the file access rights for the newly created file. On Linux and Unix, they are identical to the parameter you would give to the chmod command to change the access rights. If you do not know what to specify, an (octal) 0664 might be ok for you - this gives read/write-rights to your own user and all users in the same group, and read-only rights to anyone else.
 
 On Microsoft Windows, the @mode@ parameter is ignored.
+
+Here is the code to create a new Database file.
+
+pre. 
+#include <stdio.h>  // for printf
+#include <stdlib.h> // for exit
+#include <ham/hamsterdb.h>
+int 
+main(int argc, char **argv)
+{
+   ham_status_t st;
+   ham_db_t *db;
+   if ((st=ham_new(&db))!=HAM_SUCCESS) {
+        printf("ham_new failed: %d (%s)\n", st, ham_strerror(st));
+        exit(-1);
+    }
+
+    if ((st=ham_create_ex(db, "test.db", 0, 0664, 0))!=HAM_SUCCESS) {
+        printf("ham_create failed: %d (%s)\n", st, ham_strerror(st));
+        exit(-1);
+    }
+    // ...
