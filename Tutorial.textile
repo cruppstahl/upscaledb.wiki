@@ -10,7 +10,7 @@ Permission is granted to copy, distribute and/or modify this document under the 
 
 h2. Table of Contents
 
-* Introduction Introduction
+* Introduction [[Tut01#Introduction]]
 ** What is hamsterdb Embedded Storage? What is hamsterdb?
 ** Material Covered Material Covered
 ** Conventions Used in this Tutorial Conventions Used in this Tutorial
