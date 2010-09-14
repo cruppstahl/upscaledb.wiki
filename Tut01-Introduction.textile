@@ -1,0 +1,43 @@
+h2. What is hamsterdb Embedded Storage?
+
+hamsterdb Embedded Storage ("hamsterdb") is a lightweight embedded database engine. Being "lightweight" describes the strengths and the limitations of hamsterdb. It is very fast, but only supports a few operations. It is embedded, and therefore does not have external dependencies as an SQL server. It is simply a database engine, but not a database management system (DBMS) and it has no relational functions or other features provided by SQL.
+
+h2. Material Covered
+
+This document applies to hamsterdb Embedded Storage version 1.1.*. The author will update the tutorial whenever the API changes. However, the hamsterdb Embedded Storage API is very stable and so this tutorial should also apply to future versions of hamsterdb Embedded Storage.
+
+h2. Conventions Used in this Tutorial
+
+In this text, a variety of conventions are used to explain the material. Certain typographical and display elements are used for this purpose.
+
+Any C/C++ code that is included directly in the text is displayed as: @int i = 5@.
+
+Any operating system commands discussed in the text are displayed as: __make install__.
+
+Operating system files that are discussed directly in the text are displayed as: __file.txt__.
+
+When a technical term of particular importance is first introduced and discussed, it appears in bold font, as: **an important term**.
+
+Although the programming examples and declarations usually are C code, the author sometimes uses the C++ comment operator // as an abbreviation.
+
+Source code snippets are printed in a non-proportional font:
+
+pre. int 
+main(int argc, char **argv)
+{
+   return printf("hello world\n");
+}
+
+Please keep these standards in mind while reading this tutorial.
+
+h2. More Documentation on hamsterdb Embedded Storage
+
+This tutorial is just an add-on to the official API documentation. This API documentation is available for reading online at "http://www.hamsterdb.com/documentation":http://www.hamsterdb.com/documentation. Unlike this tutorial, it covers the API in full detail. The API documentation was generated with Doxygen, a source code documentation tool. It is based on the header file "hamsterdb.h":http://hamsterdb.com/public/scripts/html_www/hamsterdb_8h.html, part of the hamsterdb Embedded Storage source.
+
+h2. Obtaining the Most Recent Versions
+
+This tutorial is always under development. The most recent version of this document, of the hamsterdb Embedded Storage library and the API documentation can be found at "http://www.hamsterdb.com":http://www.hamsterdb.com.
+
+h2. hamsterdb Embedded Storage Licensing
+
+hamsterdb Embedded Storage is an open source library licensed under the GNU General Public License (GPL) 2.0 or 3.0. Commercial licenses are available. If you download the hamsterdb source files, the GPL licenses can be found in the file COPYING.GPL2 or COPYING.GPL3. The GPL is a viral license. In plain English, it says that you are only allowed to link against GPL libraries if your own sources are also released under the GPL. Please read those license terms carefully. If they are not acceptable to you, then commercial licenses can be obtained at "http://www.hamsterdb.com/store":http://www.hamsterdb.com/store.
