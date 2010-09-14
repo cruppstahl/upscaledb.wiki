@@ -28,8 +28,10 @@ h3. How can I tune hamsterdb for performance?
 
 When opening (or creating) a Database, the following flags will tune hamsterdb for maximum performance:
 
-    * HAM_DISABLE_FREELIST_FLUSH Do not immediately write back modified freelist pages. Using this flag leads to small performance improvements, but may prove to be risky in case of a system crash or program crash. 
+    * Choose the best pagesize/keysize for your application. For this you may have to test several configurations.
+    * For inserting sequential keys, use cursors in combination with the flag HAM_HINT_APPEND.
     * HAM_IN_MEMORY_DB Creates an In-Memory Database. No file will be created, and the Database contents are lost after the Database is closed. 
+    * Do not use Transactions or logging.
 
 h3. How can I tune hamsterdb for stability?
 
