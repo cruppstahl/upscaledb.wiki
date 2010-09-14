@@ -67,6 +67,6 @@ When compiling on Unix, hamzilla can run either as a user process or as a backgr
 
 h3. hamzilla configuration files
 
-hamzilla configuration files are JSON files. An example is in __tools/hamzilla.config__. It describes global parameters like port or paths for http access logs. And it describes all Environments that are served by hamzilla. You can specify an arbitrary number of Environments, each with its own http path. This path is then used when connecting to the server (http://<servername>:<port>/<path>). 
+hamzilla configuration files are JSON files. An example is in __tools/hamzilla.config__. It describes global parameters like port or paths for http access logs. And it describes all Environments that are served by hamzilla. You can specify an arbitrary number of Environments, each with its own http path. This path is then used when connecting to the server (http://servername:port/path). 
 
 In addition, you can specify all databases in each Environment, and whether the Environment should be created if it does not yet exist. In this case also all Databases in this Environment will be created.
