@@ -89,20 +89,3 @@ pre. if ((st=ham_create_ex(db, "filename.db", HAM_RECORD_NUMBER, 0))!=HAM_SUCCES
     printf("ham_create failed: %d (%s)\n", st, ham_strerror(st));
     exit(-1);
 }
-
-h2. Opening a Database
-
-Opening an existing Database is also a two-step process. First, you have to allocate a Database handle with @ham_new@, and then you open the Database file. We already know how to allocate the handle. To open the Database file, you have to use the API function @ham_open_ex@.
-
-pre. 
-ham_status_t
-ham_open_ex(ham_db_t *db, const char *filename, ham_u32_t flags, 
-            ham_parameter_t *parameter);
-
-"API reference ham_open_ex":http://hamsterdb.com/public/scripts/html_www/group__ham__database.html#ga7b1ae31472d71ae215249295457d23f9
-
-The parameters are very similar to @ham_create_ex@. Only the @mode@ parameter is missing. 
-
-There is one flag which might be useful from time to time: @HAM_READ_ONLY@ . This flag opens the Database for read-only access, and all write modifications (inserting or deleting items) fail with the error @HAM_DB_READ_ONLY@. Other flags are explained in the API reference.
-
-@ham_open_ex@ also uses variable length parameter lists. Currently, only the cache size can be specified as a parameter (@HAM_PARAM_CACHESIZE@). See the section __Creating a Database__ above on how to use and initialize parameter lists.
