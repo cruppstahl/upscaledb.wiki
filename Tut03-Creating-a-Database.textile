@@ -1,0 +1,22 @@
+h2. Creating a Database
+
+The API of hamsterdb is simple to use. In this example, we create a new Database and later insert some values, look them up and then delete them again.
+
+If you want to see a sample code you may find the file __samples/db1.c__ (or __samples/db6.cpp__, if you prefer C++) of interest.
+
+Creating a new Database is a two-step process. Firstly, you must allocate a Database handle with @ham_new@. Secondly, use this handle to create a Database file with @ham_create_ex@. The functions are declared in hamsterdb.h as follows:
+
+pre. ham_status_t
+ham_new(ham_db_t **db);
+
+pre. ham_status_t
+ham_create_ex(ham_db_t *db, const char *filename, ham_u32_t flags,
+              ham_u32_t mode, ham_parameter_t *param);
+
+@ham_create_ex@ receives several obvious parameters (filename, flags and the file mode) and a list of non-obvious ones in @param@. These non-obvious parameters include page size, cache size and other settings which are only needed for andvanced usage. The API reference and the FAQ have more information about them.
+
+A similar function, @ham_create@, is deprecated. Use @ham_create_ex@ instead.
+
+The @mode@ specifies the file access rights for the newly created file. On Linux and Unix, they are identical to the parameter you would give to the chmod command to change the access rights. If you do not know what to specify, an (octal) 0664 might be ok for you - this gives read/write-rights to your own user and all users in the same group, and read-only rights to anyone else.
+
+On Microsoft Windows, the @mode@ parameter is ignored.
