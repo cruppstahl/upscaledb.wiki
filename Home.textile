@@ -1,7 +1,8 @@
-Welcome to the hamsterdb wiki!
+h3.Welcome to the *hamsterdb* wiki!
 
 Piece by piece some parts of the hamsterdb documentation will move to this wiki. 
 
-The official entry point for the documentation is http://hamsterdb.com/documentation.
+The official entry point for the documentation is "http://hamsterdb.com/documentation":http://hamsterdb.com/documentation.
 
-The frequently asked questions provide answers about programming and tuning hamsterdb Embedded Storage, as well as licensing questions. [[FAQ]]
+*Frequently Asked Questions*
+The FAQ provide answers about programming and tuning hamsterdb Embedded Storage, as well as about licensing. [[FAQ]]
