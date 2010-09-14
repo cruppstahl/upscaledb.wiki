@@ -1,101 +1,29 @@
-h1. Working with Transactions
+h2. Approximate Matching
 
-A Transaction is an atomic, consistent, isolated and durable ("ACID") unit of work. Transactions guarantee that all database operations of this Transactions are either all written to the database in one atomic "commit" or cancelled and undone in one atomic "abort". To read more about Transactions, Wikipedia provides a good entry point: "http://en.wikipedia.org/wiki/Database_transactions":http://en.wikipedia.org/wiki/Database_transactions. The following chapter describes the state of Transaction support in hamsterdb, and gives a primer how to use them.
+Starting with version 1.1.0, hamsterdb offers a functionality called "Approximate Matching". It allows you to look up values even if you do not know their key!
 
-h2. Transaction support in hamsterdb Embedded Storage
+Imagine an embedded system with a sensor attached. In irregular intervals, the sensor returns a value which will then be stored in the database. Sometimes it returns a value every second, in other moments it returns just one value per minute.
 
-hamsterdb Embedded Storage only offers limited support for Transactions: there can only be one Transaction at a time. If one Transaction is created with @ham_txn_begin@, a subsequent @ham_txn_begin@ will fail with @HAM_LIMITS_REACHED@ until the first Transaction is either aborted (with @ham_txn_abort@) or committed (with @ham_txn_commit@).
+hamsterdb is storing those values and uses the current timestamp as a key.
 
-This rule applies also for functions which create their own temporary Transaction. These functions will fail, if another Transaction is active. Consider the following snippet (error handling omitted):
+Further imagine that the application now wants to check the sensor value at about 12:00 o'clock. Note the "about" - chances are low that there's a key with the 12:00 o'clock timestamp. The application needs hamsterdb to retrieve a value which was stored at 12:00 o'clock or very close to it!
 
-pre. ham_txn_t *txn;
-// create a new transaction
-ham_txn_begin(&txn, db, 0);
-// insert an item WITHOUT a transaction - this will fail!
-ham_insert(db, 0, key, record, 0);
+Approximate Matching gives that functionality. You can ask hamsterdb to retrieve values which match a key exactly or which are lower or greater than this key, but still very close to it.
 
-The call to @ham_insert@ will create its own, temporary Transaction. The function will therefore fail with @HAM_LIMITS_REACHED@. The following functions create temporary Transactions, unless no other Transaction was explicitly specified: @ham_insert@, @ham_find@, @ham_erase@ and @ham_cursor_create@. The function @ham_env_erase_db@ will also create a temporary Transaction.
+You can do this by specifying a combination of the following flags to @ham_find@ or @ham_cursor_find@:
 
-h2. Enabling Transactions
+    * HAM_FIND_EXACT_MATCH: This is the default setting. If exactly this key exists then the record of this key will be returned.
+    * HAM_FIND_LT_MATCH 'find' flag 'Less Than': retrieves the last record with a key which is less than the specified key.
+    * HAM_FIND_GT_MATCH 'find' flag 'Greater Than': retrieves the first record with a key which is greater than the specified key.
+    * HAM_FIND_LEQ_MATCH 'find' flag 'Less or EQual': retrieves the last record with a key which is less or equal than the specified key.
+    * HAM_FIND_GEQ_MATCH 'find' flag 'Greater or Equal': retrieves the first record with a key which is greater or equal than the specified key.
+    * HAM_FIND_NEAR_MATCH 'find' flag 'Any Near Or Equal': retrieves the record which' key matches the specified key and when such a key is not available hamsterdb will retrieve either the last record which' key is less than the specified key or the first record which' key is larger than the specified key, whichever of these records is located first.
 
-Transaction support has to be explicitly enabled with the flag @HAM_ENABLE_TRANSACTIONS@ when creating or opening an Environment or a Database. The support for Transactions comes with a certain cost regarding performance, because it implicitly enables logging/recovery. The following code enables the use of Transactions:
+Here's a short example snippet to search for a key or a "very close" key:
 
-pre. st=ham_env_create_ex(env, "test.db", HAM_ENABLE_TRANSACTIONS, 0644, 0);
-if (st!=HAM_SUCCESS) {
-    printf("ham_env_create_ex failed: %d (%s)\n", st, ham_strerror(st));
-    exit(-1);
-}
+pre. memset(&record, 0, sizeof(record));
+memset(&key, 0, sizeof(key));
+/* fill key */
 
-h2. Beginning a new Transaction
-
-A new Transaction can be started with @ham_txn_begin@. The flags are unused and should be set to 0.
-
-pre. ham_status_t 
-ham_txn_begin(ham_txn_t **txn, ham_db_t *db, ham_u32_t flags) ;
-
-"API reference for ham_txn_begin":http://hamsterdb.com/public/scripts/html_www/group__ham__txn.html#ga680a26a4ed8fea77a8cafc53d2850055
-
-If Transactions were not enabled (with @HAM_ENABLE_TRANSACTIONS@), the function will return @HAM_INV_PARAMETER@; if another Transaction is still active, @HAM_LIMITS_REACHED@ will be returned.
-
-h2. Using Transactions
-
-A Transaction can be used with the following functions:
-
-    * ham_insert
-    * ham_erase
-    * ham_find
-    * ham_cursor_create
-
-In all four cases, the second parameter is the Transaction handle. The following example illustrates how to insert an item with a transactional @ham_insert@; the use of the other three functions is very similar. The changes to the Database are only written if the Transaction is committed! If it is aborted or the application crashes, the changes are not written.
-
-pre. ham_txn_t *txn; 
-if ((st=ham_txn_begin(&txn, db, 0))) {
-    printf("ham_txn_begin failed: %d (%s)\n", st, ham_strerror(st));
-    exit(-1);
-}
-
-pre. st=ham_insert(db, txn, key, record, 0);
-if (st!=HAM_SUCCESS) {
-    printf("ham_insert failed: %d (%s)\n", st, ham_strerror(st));
-    exit(-1);
-}
-
-In case of @ham_cursor_create@, the Cursor will be "attached" to the Transaction during its whole lifetime. You have to close the Cursor before committing or aborting the Transaction, otherwise the commit or abort fails with an error.
-
-h2. Committing a Transaction
-
-When committing a Transaction, it is written atomically to the Database. The commit is fairly easy:
-
-pre. ham_status_t 
-ham_txn_commit(ham_txn_t *txn, ham_u32_t flags) ;
-
-"API reference for ham_txn_commit":http://hamsterdb.com/public/scripts/html_www/group__ham__txn.html#ga106406656415985aae40a85abdfa777d
-
-Again, the flags are not yet used; set them to 0.
-
-pre. st=ham_txn_commit(txn, 0);
-if (st!=HAM_SUCCESS) {
-    printf("ham_txn_commit failed: %d (%s)\n", st, ham_strerror(st));
-    exit(-1);
-}
-
-As mentioned above, the commit will fail with @HAM_CURSOR_STILL_OPEN@ if there are still Cursors attached to this Transaction.
-
-h2. Aborting a Transaction
-
-When aborting a Transaction, all changes are undone. Analog to the commit, aborting a Transaction is simple:
-
-pre. ham_status_t 
-ham_txn_abort(ham_txn_t *txn, ham_u32_t flags) ;
-
-"API reference for ham_txn_abort":http://hamsterdb.com/public/scripts/html_www/group__ham__txn.html#ga9c08ad4fffe7f2b988593cf4c09c5116
-
-Again, the flags are not yet used; set them to 0.
-
-pre. st=ham_txn_abort(txn, 0);
-if (st!=HAM_SUCCESS) {
-    printf("ham_txn_abort failed: %d (%s)\n", st, ham_strerror(st));
-    exit(-1);
-}
-
-As mentioned above, the abort will fail with @HAM_CURSOR_STILL_OPEN@ if there are still Cursors attached to this Transaction.
+pre. if ((st=ham_find(db, NULL, &key, &record, HAM_FIND_NEAR_MATCH))!=HAM_SUCCESS) {
+    // ...
