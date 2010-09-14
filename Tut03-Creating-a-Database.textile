@@ -9,9 +9,13 @@ Creating a new Database is a two-step process. Firstly, you must allocate a Data
 pre. ham_status_t
 ham_new(ham_db_t **db);
 
+"API reference: ham_new":http://hamsterdb.com/public/scripts/html_www/group__ham__database.html#ga8439bc66d7b983e6758baeb27f6d313a
+
 pre. ham_status_t
 ham_create_ex(ham_db_t *db, const char *filename, ham_u32_t flags,
               ham_u32_t mode, ham_parameter_t *param);
+
+"API reference: ham_create_ex":http://hamsterdb.com/public/scripts/html_www/group__ham__database.html#ga24245a31681e5987a0d71c04ff953ea3
 
 @ham_create_ex@ receives several obvious parameters (filename, flags and the file mode) and a list of non-obvious ones in @param@. These non-obvious parameters include page size, cache size and other settings which are only needed for andvanced usage. The API reference and the FAQ have more information about them.
 
