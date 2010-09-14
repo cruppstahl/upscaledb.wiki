@@ -4,5 +4,8 @@ Piece by piece some parts of the hamsterdb documentation will move to this wiki.
 
 The official entry point for the documentation is "http://hamsterdb.com/documentation":http://hamsterdb.com/documentation.
 
+*A Tutorial*
+The Tutorial demonstrates nearly all functions of hamsterdb Embedded Storage. If you are not familiar with lightweight database engines, this might be the best place to start. [[Tutorial]]
+
 *Frequently Asked Questions*
 The FAQ provide answers about programming and tuning hamsterdb Embedded Storage, as well as about licensing. [[FAQ]]
