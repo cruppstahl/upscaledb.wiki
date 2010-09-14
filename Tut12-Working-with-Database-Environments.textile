@@ -1,0 +1,186 @@
+h1. Working with Database Environments
+
+Sometimes, it is practical to have several Databases in one physical file. It makes backing up easier, because only one file has to be copied. Databases that belong together, can be grouped to one physical file, and the file system is not populated with too many files.
+
+This functionality is provided by Database Environments. A Database Environment can either be file-based or in-memory based (but not both at the same time).
+
+The major difference to file-based Databases is the Database name. So far, each Database had a file name. With Environments, a Database name is no longer a string, but an unsigned 16 bit wide identifier. The values 0 and everything above 0xf000 are reserved.
+
+Environment files have the same format as normal Database files. it is therefore possible to use a Database file as an Environment file, and vice versa. When you open an Environment file with the normal Database functions, hamsterdb will automatically load the first Database.
+
+And even if you use @ham_create_ex@, hamsterdb will create a (hidden) Environment for you. You can then retrieve the Environment handle with @ham_get_env@.
+
+The following chapter shows how to create or open Environments, how to create, open, rename or delete Databases from Environment files, and anything else you should learn in order to work with Environments.
+
+For a complete sample on how to use Environments, see the file __samples/env1.c__ (and __samples/env3.cpp__ if you prefer C++). This sample creates two Databases - one for customers, one for orders. It fills them, and then prints a list of all customers and their orders.
+
+h2. Creating a new Environment
+
+Creating a new Environment is a two-step process, similar to creating a new Database. First, you allocate a new Environment handle (of type ham_env_t ), then you create the Environment. The functions are declared in __include/ham/hamsterdb.h__ as follows:
+
+pre. ham_status_t
+ham_env_new(ham_env_t **env);
+
+"API reference for ham_env_new":http://hamsterdb.com/public/scripts/html_www/group__ham__env.html#ga033111f8bf983b5d6275ce84dce3d841
+
+pre. ham_status_t
+ham_env_create_ex(ham_env_t *env, const char *filename, ham_u32_t flags,
+           ham_u32_t mode, ham_parameter_t *param);
+
+"API reference for ham_env_create_ex":http://hamsterdb.com/public/scripts/html_www/group__ham__env.html#ga4316524c094e12d84f8be7456d2101a8
+
+@ham_env_create_ex@ expects a variable length parameter list; the parameters @HAM_PARAM_PAGESIZE@ and @HAM_PARAM_CACHESIZE@ and some others are supported. See the section "Creating a Database" for more information about parameter lists and about the mode parameter.
+
+A similar function, @ham_env_create@, is deprecated and should not be used.
+
+All other parameters are similar to their counterpart @ham_create_ex@.
+
+Here's the code for creating a hamsterdb Environment:
+
+pre. #include <stdio.h>  // for printf
+#include <stdlib.h> // for exit
+#include <ham/hamsterdb.h>
+int 
+main(int argc, char **argv)
+{
+    ham_status_t st;
+    ham_env_t *env;
+.       
+    if ((st=ham_env_new(&env))!=HAM_SUCCESS) {
+        printf("ham_env_new failed: %d (%s)\n", st, ham_strerror(st));
+        exit(-1);
+    }
+    if ((st=ham_env_create_ex(env, "test.db", 0, 0664))!=HAM_SUCCESS) {
+        printf("ham_env_create_ex failed: %d (%s)\n", st, ham_strerror(st));
+        exit(-1);
+    }
+    // ...
+}
+
+h3. Creating In-Memory Environments
+
+Environments do not have to be file-based, they can also reside in the RAM.
+
+While you gain better performance, it is not possible to open existing Databases in an Environment (with @ham_env_open_db@), and as soon as you close the Database it is gone and there is no way to restore it.
+
+To create an In-Memory Environment, call @ham_env_create_ex with the flag @HAM_IN_MEMORY_DB@. Since In-Memory Databases are not written to disk, the filename parameter is ignored and can be __NULL__. Also, note that the cache size must be 0, and the flag @HAM_CACHE_STRICT@ is forbidden.
+
+Here is a code snippet creating an In-Memory Environment:
+
+pre. if ((st=ham_env_create_ex(env, NULL, HAM_IN_MEMORY_DB, 0, 0))!=HAM_SUCCESS) {
+        printf("ham_env_create_ex failed: %d (%s)\n", st, ham_strerror(st));
+        exit(-1);
+    }
+
+h2. Opening an Environment
+
+The procedure of opening an Environment is again quite similar to opening a Database. First, an Environment handle is allocated (@ham_env_new@), then the file is opened with @ham_env_open_ex@.
+
+pre. ham_status_t
+ham_env_open_ex(ham_env_t *env, const char *filename, ham_u32_t flags,
+        ham_parameter_t *param);
+
+"API reference for ham_env_open_ex":http://hamsterdb.com/public/scripts/html_www/group__ham__env.html#ga4dbe3a84324f142a7c2344c33314d9b5
+
+Again, @ham_env_open_ex@ expects a variable length parameter list. Usually you can set this parameter to __NULL__. See the section "Creating a Database" for more information about parameter lists.
+
+You can specify the flag @HAM_READ_ONLY@ to open the Environment in read-only mode. In this mode it is not possible to create new Databases or to rename existing Databases in this Environment. All write modifications will fail with error @HAM_DB_READ_ONLY@.
+
+h2. Creating a Database in an Environment
+
+To create a new Database in an Environment, you need a valid Database handle (allocated with @ham_new@). Then call @ham_env_create_db@ with this Database handle.
+
+pre. ham_status_t
+ham_env_create_db(ham_env_t *env, ham_db_t *db, ham_u16_t name, 
+        ham_u32_t flags, ham_parameter_t *params);
+
+"API reference of ham_env_create_db":http://hamsterdb.com/public/scripts/html_www/group__ham__env.html#ga5934b6a7c9457afd0ff2c19dd9c6db15
+
+The third parameter of @ham_env_create_db@ is the name of the new Database – a unique identifier in this Environment. The values 0 and everything above (including) 0xf000 are reserved and forbidden to use. Here is a short example, copied from __samples/env1.c__.
+
+pre. #define DBNAME_CUSTOMER     1
+
+pre. ham_db_t *db;
+ham_status_t st;
+
+pre. st=ham_new(&db);
+if (st!=HAM_SUCCESS)
+    error("ham_new", st);
+
+pre. st=ham_env_create_db(env, db, DBNAME_CUSTOMER, 0, 0);
+if (st!=HAM_SUCCESS) {
+    printf("ham_env_create_db failed: %d (%s)\n", st, ham_strerror(st));
+    exit(-1);
+}
+
+You can now use the Database handle as you normally do, i.e. for Cursor operations or inserting/erasing values etc. To close the Database, use @ham_close@, then delete the Database handle with @ham_delete@.
+
+h2. Opening a Database in an Environment
+
+To open an existing Database in an Environment, you need a valid Database handle (allocated with @ham_new@). Then call @ham_env_open_db@ with this Database handle.
+
+pre. ham_status_t
+ham_env_open_db(ham_env_t *env, ham_db_t *db, ham_u16_t name, 
+        ham_u32_t flags, ham_parameter_t *params);
+
+The third parameter of @ham_env_open_db@ is the name of the new Database. If a Database with this name is not found, error @HAM_DATABASE_NOT_FOUND@ is returned.
+
+pre. st=ham_env_open_db(env, db, DBNAME_CUSTOMER, 0, 0);
+if (st!=HAM_SUCCESS) {
+    printf("ham_env_open_db failed: %d (%s)\n", st, ham_strerror(st));
+    exit(-1);
+}
+
+You can now use the Database handle as you normally do, i.e. for Cursor operations or inserting/erasing values etc. To close the Database, use @ham_close@, then delete the Database handle with @ham_delete@.
+
+You can not open the same Database several times. If you call @ham_env_open_db@ with a Database name which was already opened, status code @HAM_DATABASE_ALREADY_OPEN@ is returned.
+
+h2. Renaming a Database in an Environment
+
+You can rename Databases in an Environment with @ham_env_rename_db@. This function is declared as follows:
+
+pre. ham_status_t
+ham_env_rename_db(ham_env_t *env, ham_u16_t oldname,
+                ham_u16_t newname, ham_u32_t flags);
+
+"API reference for ham_env_rename_db":http://hamsterdb.com/public/scripts/html_www/group__ham__env.html#ga07a3749e3dfa88138c3056e5052bb96a
+
+No error occurs if the Database with the original name is already open.
+
+The function returns @HAM_DATABASE_NOT_FOUND@ if the Database with the old name is not found, and @HAM_DATABASE_ALREADY_EXISTS@ if a Database with the new name already exists.
+
+h2. Removing a Database from an Environment
+
+Unlike calls to @ham_env_rename_db@, @ham_env_erase_db@ makes sure that the Database, which you want to delete, is not open. If the Database is still open, error @HAM_DATABASE_ALREADY_OPEN@ is returned. Otherwise, the Database is deleted from the Environment. This can be a costly operation, because all the allocated file pages are moved to the freelist, in order to reuse them at a later stage.
+
+pre. ham_status_t
+ham_env_erase_db(ham_env_t *env, ham_u16_t name, ham_u32_t flags);
+
+"API reference for ham_env_erase_db":http://hamsterdb.com/public/scripts/html_www/group__ham__env.html#ga4ceb71003291e9eabe2df7140c89610c
+
+It is not possible to call this function on an In-Memory Environment. For In-Memory Environments, it is sufficient to just close the Database with @ham_close@. This will immediately free all allocated memory blocks.
+
+h2. Closing an Environment
+
+To close an Environment, use @ham_env_close@. To delete the memory allocated by the ham_env_t handle, use @ham_env_delete@.
+
+The flag @HAM_AUTO_CLEANUP@ automatically closes all open Databases (and their Cursors) of this Environment. Otherwise you have to call @ham_close@ for each opened Database, to avoid memory leaks. Nevertheless you have to call @ham_delete@ for each Database handle which was allocated with @ham_new@.
+
+pre. ham_status_t
+ham_env_close(ham_env_t *env, ham_u32_t flags);
+
+"API reference for ham_env_close":http://hamsterdb.com/public/scripts/html_www/group__ham__env.html#gaec7ee5ca832fa06438b4806ae5e096c4
+
+pre. ham_status_t
+ham_env_delete(ham_env_t *env);
+
+"API reference for ham_env_delete":http://hamsterdb.com/public/scripts/html_www/group__ham__env.html#ga0a04486b89b7db739ccde814014c1079
+
+The following code will close the Environment handle and all associated Database handles. Afterwards, the Environment handle is deleted to avoid memory leaks:
+
+pre. st = ham_env_close(env, HAM_AUTO_CLEANUP);
+if (st != HAM_SUCCESS) {
+    printf("ham_env_close failed: %d (%s)\n", st, ham_strerror(st));
+    exit(-1);
+}
+ham_env_delete(env);
