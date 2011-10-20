@@ -10,7 +10,7 @@ Cursors are managed using a @ham_cursor_t@ structure. You allocate such a Cursor
 
 The second parameter of @ham_cursor_create@ is a Transaction handle; if you do not use Transactions, then set this parameter to __NULL__. Transactions are covered in a later chapter.
 
-The third third parameter is not yet used; always set it to __NULL__. Here is the declaration of the function:
+The third third parameter is not yet used; always set it to __zero__. Here is the declaration of the function:
 
 pre. ham_status_t
 ham_cursor_create(ham_db_t *db, ham_txn_t *txn, 
