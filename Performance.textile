@@ -1,0 +1,28 @@
+This document describes ways to tune hamsterdb to get higher performance. It is not complete and will be extended over time. Every application is different, and therefore it is difficult to give general rules for optimizations. If you want to squeeze out the last few percents of performance, it is indispensable that you create a benchmark which mimicks the behavior of your application and allows you to test the various hamsterdb settings.
+
+h3. Cachesize
+
+Try to come up with a cache size that is big enough that the working set of the index fits into the cache. Again, it is helpful if you create a benchmark application to figure out which size is the best for you.
+
+h3. Memory Mapped files
+
+Memory mapped pages are a limited resource in your system. If you create a huge cache (i.e. > 500 MB) enable memory mapped I/O, the system resources might be depleted and other applications could stop working. Also, many malloc() implementations internally use shared memory and therefore might also fail. In such cases it is recommended to disable memory mapped I/O (use HAM_DISABLE_MMAP).
+
+h3. Extended keys
+
+Avoid extended keys; in worst case, they require a disk access to load the "overflow" part of the key. Try to keep the keys as small as possible.
+
+h3. Keysize
+
+Keep keys as small as possible. More keys will fit into a database page, less I/O is required. 
+
+h3. Pagesize
+
+The default pagesize is always a good start. However, if your keys are larger, you might want to increase the page size. Otherwise pages have to be split too often.
+
+h3. Transactions (version 2.x)
+
+In 2.x, transaction states are stored in memory and are consolidated with the B+tree index at runtime. 
+This consolidation is tricky when duplicate keys are involved, therefore performance will be a bit better if duplicate keys are avoided. Also, when inserting values it is VERY important to use the HAM_OVERWRITE
+flag whenever possible. An insert with HAM_OVERWRITE will not require any disk I/O. 
+
