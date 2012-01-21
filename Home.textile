@@ -11,7 +11,7 @@ The Tutorial demonstrates nearly all functions of hamsterdb Embedded Storage. If
 The FAQ provide answers about programming and tuning hamsterdb Embedded Storage, as well as about licensing. [[FAQ]]
 
 *Performance Tuning*
-How to optimize hamsteredb for performance. [[Performance]]
+How to optimize hamsterdb for performance. [[Performance]]
 
 *Migration from hamsterdb 1 to hamsterdb 2*
-Describes the changes in hamsterdb 2.x and how to migrate your code. [[Migration]]
+Describes the changes in hamsterdb 2.x, how to migrate your code and when NOT to migrate. [[Migration]]
