@@ -37,7 +37,7 @@ h2. Beginning a new Transaction
 A new Transaction can be started with @ham_txn_begin@. The parameter @reserved@ is unused and should be set to NULL. The flags are also unused and should be set to 0. The @name@ is optional and can later be retrieved with @ham_txn_get_name@. 
 
 pre. ham_status_t 
-ham_txn_begin(ham_txn_t **txn, ham_env_t *env, const char *name, void *reserved, ham_u32_t flags) ;
+ham_txn_begin(ham_txn_t **txn, ham_env_t *env, const char *name, void *reserved, ham_u32_t flags);
 
 "API reference for ham_txn_begin":http://hamsterdb.com/public/scripts/html_www/group__ham__txn.html#ga680a26a4ed8fea77a8cafc53d2850055
 
