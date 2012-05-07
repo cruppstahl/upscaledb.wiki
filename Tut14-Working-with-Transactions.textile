@@ -18,7 +18,9 @@ The call to @ham_insert@ will create its own, temporary Transaction. The functio
 
 h2. Transaction support in hamsterdb Embedded Storage 2.x
 
-hamsterdb Embedded Storage Version 2.x allows you to create as many Transactions in parallel as you want. A Transaction is created with @ham_txn_begin@; the interface of @ham_txn_begin@ differs from the one in 1.x. All other functions (@ham_txn_abort@, @ham_txn_commit@ etc) did not change.
+hamsterdb 2.x allows an unlimited number of Transactions to be created in parallel. The Transactions do not block each other in a traditional sense (i.e. they do not block access to the database pages). However, if a Transaction tries to read or modify a key that is currently modified in another active Transaction then the error @HAM_TXN_CONFLICT@ is returned. hamsterdb 2.x implements the "read-committed" isolation level.
+
+A Transaction is created with @ham_txn_begin@; the interface of @ham_txn_begin@ differs from the one in 1.x. All other functions (@ham_txn_abort@, @ham_txn_commit@ etc) did not change.
 
 This Tutorial will continue to use the interface of hamsterdb Embedded Storage 2.x.
 
