@@ -49,4 +49,6 @@ No, it is not. The ham::cursor class is not compatible to an STL iterator. To ac
 
 h3. Is hamsterdb thread-safe? Does it support concurrency?
 
-The hamsterdb library is thread safe, but the handles (ham_db_t, ham_env_t etc.) are not. If you want to access a handle from several threads, you have to synchronize access with a mutex or a critical section. hamsterdb does not support concurrent Database access. 
+Since version 2.0.2 hamsterdb is thread safe. Every ham_env_t handle has a mutex, and every function modifying this handle or which logically belongs to it (i.e. a ham_db_t handle or a ham_cursor_t handle) will lock this mutex. The mutex is therefore very coarse grained. The following versions will improve the granularity.
+
+Prior to 2.0.2, the hamsterdb library was thread safe, but the handles (ham_db_t, ham_env_t etc.) are not. If you want to access a handle from several threads, you have to synchronize access with a mutex or a critical section. hamsterdb does not support concurrent Database access. 
