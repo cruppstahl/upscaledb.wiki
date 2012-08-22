@@ -281,8 +281,8 @@ This will be overkill for small tables, which are not very 'busy', i.e. don't se
 
 
 
-<font color="red">
-# [GerHobbelt] vs. _Vanilla_
+
+# <font style="color: red;">[GerHobbelt] vs. _Vanilla_</font>
 
 The GerHobbelt branch of hamsterdb v1.x has these performance features, which did not make it into vanilla v2.x entirely or in their entirety:
 
