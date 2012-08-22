@@ -15,3 +15,6 @@ How to optimize hamsterdb for performance. [[Performance]]
 
 *Migration from hamsterdb 1 to hamsterdb 2*
 Describes the changes in hamsterdb 2.x, how to migrate your code and when NOT to migrate. [[Migration]]
+
+*Particulars for Developers*
+Articles and notes about various details of hamsterdb Embedded Storage. [[Particulars for Developers]]
