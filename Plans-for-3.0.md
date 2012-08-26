@@ -1,0 +1,38 @@
+## Performance
+Transaction tree (in-memory operations): avoid malloc/free, use page allocators
+
+## Transactions
+
+  * Allow usage without Journal
+  * Allow usage without Recovery
+  * Allow in-memory
+
+## Freelist
+
+The new freelist stores only empty pages, and it's a linked list.
+
+Every page header has information about the free space:
+  * total number of free bytes
+  * size of largest block
+  * size of smallest block
+
+At starttime, this information is cached whenever it is found in one of the headers (i.e. when a blob-page is loaded).
+
+If a page potentially matches a free block, then the page is searched for the free block. The information about the free blocks is cached in RAM.
+
+Another advantage of this approach is that the 32bit block size is no longer required. This forces records to be aligned to 32bit boundaries, which can cause a big overhead for small records. (Indeed bdb files are much smaller than hamsterdb files).
+
+## Btree
+
+  * Use big pages (128kb or 256kb)
+  * Use a skip-list index up front
+  * The skip-list separates the page into buckets, and these buckets can be used for arbitrary stuff:
+    * store index keys
+    * store record IDs (separate them from the index keys)
+    * lazy sorting (insert unsorted, sort on demand)
+    * optional bloom filter
+    * duplicate keys are stored in the tree, not in an overflow area
+    * different compression algorithms in the index (i.e. prefix compression)
+    * embed extended keys in the index, not in an overflow area (if possible)
+
+  * relax btree rules, i.e. avoid frequent merges/splits
