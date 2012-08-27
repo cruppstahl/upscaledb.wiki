@@ -2,12 +2,12 @@
 Transaction tree (in-memory operations): avoid malloc/free, use page allocators
 
 ## API cleanups
-  # rename ham_env_open_ex to ham_env_open, remove ham_open[_ex]
-  # rename ham_env_create_ex to ham_env_create, remove ham_create[_ex]
-  # rename ham_cursor_find_ex to ham_cursor_find
-  # clean up ham_get_parameters, ham_env_get_parameters, ham_get_flags
-  # clean up ham/hamsterdb_stats.h, ham/hamsterdb_int.h
-  # and others...
+  * rename ham_env_open_ex to ham_env_open, remove ham_open[_ex]
+  * rename ham_env_create_ex to ham_env_create, remove ham_create[_ex]
+  * rename ham_cursor_find_ex to ham_cursor_find
+  * clean up ham_get_parameters, ham_env_get_parameters, ham_get_flags
+  * clean up ham/hamsterdb_stats.h, ham/hamsterdb_int.h
+  * and others...
 
 ## Transactions
 
