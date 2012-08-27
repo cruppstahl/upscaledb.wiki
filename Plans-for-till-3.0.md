@@ -30,6 +30,10 @@ If a page potentially matches a free block, then the page is searched for the fr
 
 Another advantage of this approach is that the 32bit block size is no longer required. This forces records to be aligned to 32bit boundaries, which can cause a big overhead for small records. (Indeed bdb files are much smaller than hamsterdb files).
 
+## Database Concurrency
+
+Remove the global page list and move it from the Environment into the Database. The only shared resource is the cache, the configuration (in the header page) and the device.
+
 ## Btree
 
   * Use big pages (128kb or 256kb)
