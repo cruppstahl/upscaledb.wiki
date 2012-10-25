@@ -63,6 +63,13 @@ Duplicate keys
   * if necessary, allocate more adjacent blogs
   * if a bucket contains duplicates: fall back to linear search
 
+Compression
+  * default: each key size is the same
+  * if key size is dynamic (either if extended keys or duplicates are used, or if a flag is set):
+    try to compress the data in a bitstream as good as possible
+  * then: support prefix compression
+  * support other compression types
+
 Things to look into:
   * need an incremented approach
   * need an upgrade path
