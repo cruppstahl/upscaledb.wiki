@@ -38,18 +38,7 @@ Another advantage of this approach is that the 32bit block size is no longer req
 
 The freelist ownership can then be moved from the Environment to the Database.
 
-@@@ need a migration path for updating the files!
-
-## Database Concurrency
-
-Remove the global page list and move it from the Environment into the Database. The only shared resource is the cache, the configuration (in the header page), the memory allocator and the device.
-
-Also, improve the cache; by default do not reduce it to 2 MB but allocate as much cache as required to keep the whole index in RAM. If there are pure index operations then there should be zero I/O required!
-
 ## Btree
-
-@@@ this needs more thinking; i need an incremental approach!
-
   * Use big pages (128kb or 256kb)
   * The node is split into "buckets" of 1 or 2 kb size (need to run some tests for the best size)
   * The node contains a header, the bucket headers and the buckets
@@ -62,13 +51,26 @@ The buckets can contain several things:
   * An overflow area for an extended key
   * An overflow area for a duplicate key
   * An optional bloom filter
-  * The skip-list separates the page into buckets, and these buckets can be used for arbitrary stuff:
-    * store index keys
-    * store record IDs (separate them from the index keys)
-    * lazy sorting (insert unsorted, sort on demand)
-    * optional bloom filter
-    * duplicate keys are stored in the tree, not in an overflow area
-    * different compression algorithms in the index (i.e. prefix compression)
-    * embed extended keys in the index, not in an overflow area (if possible)
+  * A bucket for lazy inserts (unsorted keys, will be sorted on demand)
 
+Extended keys
+  * if the key does not fit into the current bucket: move key into the next bucket
+  * if the bucket is too small: allocate more buckets directly adjacent to the one with the key
+  * if a bucket contains extended keys: fall back to linear search
+
+Duplicate keys
+  * the duplicates are stored as flags, key and then a number of record IDs
+  * if necessary, allocate more adjacent blogs
+  * if a bucket contains duplicates: fall back to linear search
+
+Things to look into:
+  * need an incremented approach
+  * need an upgrade path
   * relax btree rules, i.e. avoid frequent merges/splits
+
+## Database Concurrency
+
+Remove the global page list and move it from the Environment into the Database. The only shared resource is the cache, the configuration (in the header page), the memory allocator and the device.
+
+Also, improve the cache; by default do not reduce it to 2 MB but allocate as much cache as required to keep the whole index in RAM. If there are pure index operations then there should be zero I/O required!
+
