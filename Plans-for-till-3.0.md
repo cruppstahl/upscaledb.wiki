@@ -23,16 +23,13 @@ The new freelist stores only empty pages, and it's a linked list. This linked li
 in an in-memory structure; the pages are sorted by page ID. If a new page is allocated then the freelist tries to retrieve a page that is closely AFTER the current page.
 If the freelist is empty then it allocates new pages; in this case always allocate more than one page (unless the Environment is optimized for size).
 
-Every blob page header has information about the free space:
+Every blob page header has persistent information about the free space:
   * total number of free bytes
   * size of largest block
   * size of smallest block
+In addition it stores the non-persistent information about the currently known free blobs. This information is not re-created when the database is reopened (we *could* store it in the header page though).
 
-At start time, this information is cached whenever it is found in one of the headers (i.e. when a blob-page is loaded). 
-
-This information is persisted in the header page (although this information is non-authoritative because it might be out of date).
-
-If a page potentially matches a free block, then the page is searched for the free block. The information about the free blocks is cached in RAM.
+If a page is empty (number of free bytes == usable pagesize) the page is moved to the freelist.
 
 Another advantage of this approach is that the 32bit block size is no longer required. This forces records to be aligned to 32bit boundaries, which can cause a big overhead for small records. (Indeed bdb files are a bit smaller than hamsterdb files).
 
