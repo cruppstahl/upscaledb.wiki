@@ -6,7 +6,7 @@ Try to come up with a cache size that is big enough that the working set of the 
 
 h3. Memory Mapped files
 
-Memory mapped pages are a limited resource in your system. If you create a huge cache (i.e. > 500 MB) enable memory mapped I/O, the system resources might be depleted and other applications could stop working. Also, many malloc() implementations internally use shared memory and therefore might also fail. In such cases it is recommended to disable memory mapped I/O (use HAM_DISABLE_MMAP).
+Memory mapped pages are a limited resource in your system. If you create a huge cache (e.g. > 500 MB) enable memory mapped I/O, the system resources might be depleted and other applications could stop working. Also, many malloc() implementations internally use shared memory and therefore might also fail. In such cases it is recommended to disable memory mapped I/O (use HAM_DISABLE_MMAP).
 
 h3. Extended keys
 
