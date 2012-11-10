@@ -1,6 +1,3 @@
-## Performance
-Transaction tree (in-memory operations): avoid malloc/free, use page allocators
-
 ## API cleanups
   * rename ham_env_open_ex to ham_env_open, remove ham_open[_ex]
   * rename ham_env_create_ex to ham_env_create, remove ham_create[_ex]
@@ -12,10 +9,11 @@ Transaction tree (in-memory operations): avoid malloc/free, use page allocators
     * optimize speed
   * and others...
 
+## Record Numbers
+Currently, whenever the recno is incremented it's stored in the header page. Better do not store the number, but always read it from disk with a cursor (set to last key). This will improve performance, especially when recovery is enabled.
+
 ## Transactions
-  * Allow usage without Journal
-  * Allow usage without Recovery
-  * Allow in-memory
+  * Allow with in-memory Environments
 
 ## Freelist
 
@@ -34,6 +32,9 @@ If a page is empty (number of free bytes == usable pagesize) the page is moved t
 Another advantage of this approach is that the 32bit block size is no longer required. This forces records to be aligned to 32bit boundaries, which can cause a big overhead for small records. (Indeed bdb files are a bit smaller than hamsterdb files).
 
 The freelist ownership can then be moved from the Environment to the Database.
+
+## Transactions
+Redesign the Transaction implementation and reimplement with std::map; see TODO file for more information
 
 ## Btree
   * Use big pages (128kb or 256kb)
