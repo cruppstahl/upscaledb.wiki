@@ -7,10 +7,7 @@ Currently, whenever the recno is incremented it's stored in the header page. Bet
   * rename ham_cursor_find_ex to ham_cursor_find
   * clean up ham_get_parameters, ham_env_get_parameters, ham_get_flags
   * clean up ham/hamsterdb_stats.h, ham/hamsterdb_int.h
-  * replace all hints and DAMs with two exclusive flags (non-persistent, per Environment):
-    * optimize size
-    * optimize speed
-  * and others...
+  * and many others...
 
 ## Rewrite mmap handling
 Currently mmap support is poorly implemented. When opening the database, have a single map on the WHOLE file. The cache then must not free those pages. When creating the file (or when appending pages) mmap will never
