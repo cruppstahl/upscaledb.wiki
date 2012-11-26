@@ -32,6 +32,8 @@ Another advantage of this approach is that the 32byte block size is no longer re
 
 The freelist ownership can then be moved from the Environment to the Database.
 
+This will also require a migration path. And since we have to change the fileformat, we also can prepare everything for the "Preallocated file space" and for the "Btree rewrite".
+
 ## Preallocate file space
 When creating a file, add a new PARAM option which allows to preallocate index storage for N keys. These pages should be aligned in a way that is optimized for VM. The whole index should be prepared on disk.
 
@@ -41,7 +43,7 @@ When creating a file, add a new PARAM option which allows to preallocate index s
 ## Transactions
 Redesign the Transaction implementation and reimplement with std::map; see TODO file for more information
 
-## Btree
+## Btree rewrite
   * Use big pages (128kb or 256kb)
   * The node is split into "buckets" of 1 or 2 kb size (need to run some tests for the best size)
   * The node contains a header, the bucket headers and the buckets
