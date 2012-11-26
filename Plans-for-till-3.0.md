@@ -1,3 +1,6 @@
+## Record Numbers (done)
+Currently, whenever the recno is incremented it's stored in the header page. Better do not store the number, but always read it from disk with a cursor (set to last key). This will improve performance, especially when recovery is enabled.
+
 ## API cleanups
   * rename ham_env_open_ex to ham_env_open, remove ham_open[_ex]
   * rename ham_env_create_ex to ham_env_create, remove ham_create[_ex]
@@ -9,14 +12,13 @@
     * optimize speed
   * and others...
 
-## Record Numbers
-Currently, whenever the recno is incremented it's stored in the header page. Better do not store the number, but always read it from disk with a cursor (set to last key). This will improve performance, especially when recovery is enabled.
+## Rewrite mmap handling
+Currently mmap support is poorly implemented. When opening the database, have a single map on the WHOLE file. The cache then must not free those pages. When creating the file (or when appending pages) mmap will never
+be called.
 
-## Transactions
-  * Allow with in-memory Environments
+Also think about how the pages could be arranged in order to optimize VM support.
 
 ## Freelist
-
 The new freelist stores only empty pages, and it's a linked list. This linked list is also stored
 in an in-memory structure; the pages are sorted by page ID. If a new page is allocated then the freelist tries to retrieve a page that is closely AFTER the current page.
 If the freelist is empty then it allocates new pages; in this case always allocate more than one page (unless the Environment is optimized for size).
@@ -29,9 +31,15 @@ In addition it stores the non-persistent information about the currently known f
 
 If a page is empty (number of free bytes == usable pagesize) the page is moved to the freelist.
 
-Another advantage of this approach is that the 32bit block size is no longer required. This forces records to be aligned to 32bit boundaries, which can cause a big overhead for small records. (Indeed bdb files are a bit smaller than hamsterdb files).
+Another advantage of this approach is that the 32byte block size is no longer required. This forces records to be aligned to 32byte boundaries, which can cause a big overhead for small records. (Indeed bdb files are a bit smaller than hamsterdb files).
 
 The freelist ownership can then be moved from the Environment to the Database.
+
+## Preallocate file space
+When creating a file, add a new PARAM option which allows to preallocate index storage for N keys. These pages should be aligned in a way that is optimized for VM. The whole index should be prepared on disk.
+
+## Transactions
+  * Allow with in-memory Environments
 
 ## Transactions
 Redesign the Transaction implementation and reimplement with std::map; see TODO file for more information
