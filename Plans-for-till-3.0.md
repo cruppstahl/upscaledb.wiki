@@ -34,6 +34,9 @@ The freelist ownership can then be moved from the Environment to the Database.
 
 This will also require a migration path. And since we have to change the fileformat, we also can prepare everything for the "Preallocated file space" and for the "Btree rewrite".
 
+## Improve fsync performance
+There's no need to fsync in Journal::abort(). Also, i am not sure if log file AND data file have to be sync'd after an item was written. How can we speed this up? Or what can we do in order to have less fsyncs? I.e. we could try to combine more database operations into a single file update, as long as it stays atomic.
+
 ## Preallocate file space
 When creating a file, add a new PARAM option which allows to preallocate index storage for N keys. These pages should be aligned in a way that is optimized for VM. The whole index should be prepared on disk.
 
