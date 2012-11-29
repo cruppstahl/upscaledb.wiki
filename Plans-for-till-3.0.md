@@ -8,6 +8,7 @@ Currently, whenever the recno is incremented it's stored in the header page. Bet
   * clean up ham_get_parameters, ham_env_get_parameters, ham_get_flags
   * clean up ham/hamsterdb_stats.h, ham/hamsterdb_int.h
   * and many others...
+These changes also affect the public interfaces of C#, C++ and the Java API!
 
 ## Rewrite mmap handling
 Currently mmap support is poorly implemented. When opening the database, have a single map on the WHOLE file. The cache then must not free those pages. When creating the file (or when appending pages) mmap will never
@@ -15,7 +16,7 @@ be called.
 
 If the Environment is opened read-only then we can make the mmapped pages read only as well.
 
-Also think about how the pages could be arranged in order to optimize VM support.
+On win32 we can fallback to the default pagesize of 16kb. No need to continue with 64kb. This requires a few changes in the unittests but simplifies things on all levels.
 
 ## Freelist
 The new freelist stores only empty pages, and it's a linked list. This linked list is also stored
@@ -47,6 +48,9 @@ When creating a file, add a new PARAM option which allows to preallocate index s
 
 ## Transactions
 Redesign the Transaction implementation and reimplement with std::map; see TODO file for more information
+
+## Rewrite the Python API
+Use boost::python; this should not be that difficult.
 
 ## Btree rewrite
   * Use big pages (128kb or 256kb)
