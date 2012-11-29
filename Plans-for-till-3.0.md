@@ -24,7 +24,7 @@ Every blob page header has persistent information about the free space:
   * total number of free bytes
   * size of largest block
   * size of smallest block
-In addition it stores the non-persistent information about the currently known free blobs. This information is not re-created when the database is reopened (we *could* store it in the header page though).
+In addition it stores the non-persistent information about the currently known free blobs. This information is not re-created when the database is reopened (we *could* store it in the header page though). Also, we can remove some elements from the blob header structure, making it smaller (i.e. compressed size/original size etc).
 
 If a page is empty (number of free bytes == usable pagesize) the page is moved to the freelist.
 
