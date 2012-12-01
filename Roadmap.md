@@ -55,6 +55,7 @@ Use boost::python; this should not be that difficult.
 
 ## Btree rewrite
   * Use big pages (128kb or 256kb)
+  * --> really? then harddisk writes are not atomic. A high fanout in the btree would allow better concurrency. do some benchmarks against 4kb pages
   * The node is split into "buckets" of 1 or 2 kb size (need to run some tests for the best size)
   * The node contains a header, the bucket headers and the buckets
   * The node header contains a magic, a version, the number of buckets and the offset of the bucket headers
