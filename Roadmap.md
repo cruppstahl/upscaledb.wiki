@@ -11,6 +11,8 @@ Currently, whenever the recno is incremented it's stored in the header page. Bet
 
 These changes also affect the public interfaces of C#, C++ and the Java API!
 
+Also, this requires an overhaul of the documentation.
+
 ## Rewrite mmap handling
 Currently mmap support is poorly implemented. When opening the database, have a single map on the WHOLE file. The cache then must not free those pages. When creating the file (or when appending pages) mmap will never
 be called.
@@ -18,6 +20,8 @@ be called.
 If the Environment is opened read-only then we can make the mmapped pages read only as well.
 
 On win32 we can fallback to the default pagesize of 16kb. No need to continue with 64kb. This requires a few changes in the unittests but simplifies things on all levels.
+
+Make sure that the documentation and the FAQ are updated.
 
 ## Freelist
 The new freelist stores only empty pages, and it's a linked list. This linked list is also stored
