@@ -8,6 +8,7 @@ Currently, whenever the recno is incremented it's stored in the header page. Bet
   * clean up ham_get_parameters, ham_env_get_parameters, ham_get_flags
   * clean up ham/hamsterdb_stats.h, ham/hamsterdb_int.h
   * and many others...
+
 These changes also affect the public interfaces of C#, C++ and the Java API!
 
 ## Rewrite mmap handling
