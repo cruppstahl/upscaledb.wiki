@@ -14,8 +14,7 @@ These changes also affect the public interfaces of C#, C++ and the Java API!
 Also, this requires an overhaul of the documentation.
 
 ## Rewrite mmap handling
-Currently mmap support is poorly implemented. When opening the database, have a single map on the WHOLE file. The cache then must not free those pages. When creating the file (or when appending pages) mmap will never
-be called.
+Currently mmap support is poorly implemented. When opening the database, have a single map on the WHOLE file. The cache then must not free those pages. When creating the file (or when appending pages) mmap will never be called.
 
 If the Environment is opened read-only then we can make the mmapped pages read only as well.
 
@@ -45,8 +44,13 @@ This will also require a migration path. And since we have to change the filefor
 ## Improve fsync performance
 There's no need to fsync in Journal::abort(). Also, i am not sure if log file AND data file have to be sync'd after an item was written. How can we speed this up? Or what can we do in order to have less fsyncs? I.e. we could try to combine more database operations into a single file update, as long as it stays atomic.
 
+A freelist page can be reserved for the index of a specific database. This is required for preallocation of file space.
+
 ## Preallocate file space
-When creating a file, add a new PARAM option which allows to preallocate index storage for N keys. These pages should be aligned in a way that is optimized for VM. The whole index should be prepared on disk.
+When creating a file, add a new PARAM option which allows to preallocate index storage for N keys. These pages should be aligned in a way that is optimized for VM (unless this adds lots of complexity). The whole index should be prepared on disk:
+  # file is truncated to the new size
+  # file is mmapped
+  # all reserved index pages are moved to the freelist and reserved for this specific database index 
 
 ## Transactions
   * Allow with in-memory Environments
