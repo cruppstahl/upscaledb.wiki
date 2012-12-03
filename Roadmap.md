@@ -23,8 +23,8 @@ On win32 we can fallback to the default pagesize of 16kb. No need to continue wi
 Make sure that the documentation and the FAQ are updated.
 
 ## Freelist
-The new freelist stores only empty pages, and it's a linked list. This linked list is also stored
-in an in-memory structure; the pages are sorted by page ID. If a new page is allocated then the freelist tries to retrieve a page that is closely AFTER the current page.
+The new freelist stores only empty pages, and it's a linked list. This linked list is also cached
+in memory; the cache is initialized when opening the Environment. The pages are sorted by page ID. If a new page is allocated then the freelist tries to retrieve a page that is closely AFTER the current page.
 If the freelist is empty then it allocates new pages; in this case always allocate more than one page (unless the Environment is optimized for size).
 
 Every blob page header has persistent information about the free space:
