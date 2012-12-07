@@ -1,7 +1,7 @@
-## ~~Record Numbers~~ (done)
+### ~~Record Numbers~~
 Currently, whenever the recno is incremented it's stored in the header page. Better do not store the number, but always read it from disk with a cursor (set to last key). This will improve performance, especially when recovery is enabled.
 
-## ~~API cleanups~~ (done)
+### ~~API cleanups~~
   * rename ham_env_open_ex to ham_env_open, remove ham_open[_ex]
   * rename ham_env_create_ex to ham_env_create, remove ham_create[_ex]
   * rename ham_cursor_find_ex to ham_cursor_find
@@ -12,7 +12,7 @@ Currently, whenever the recno is incremented it's stored in the header page. Bet
 These changes also affect the public interfaces of C#, C++ and the Java API!
 Also, this requires an overhaul of the documentation.
 
-## ~~Improve fsync performance~~ (done)
+### ~~Improve fsync performance~~
 There's no need to fsync in Journal::abort().
 
 ## Rewrite mmap handling
