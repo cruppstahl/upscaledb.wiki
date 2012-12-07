@@ -18,7 +18,7 @@ There's no need to fsync in Journal::abort().
 ### Rewrite mmap handling
 Currently mmap support is poorly implemented. When opening the database, have a single map on the WHOLE file. The cache then must not free those pages. When creating the file (or when appending pages) mmap will never be called.
 
-If the Environment is opened read-only then we can make the mmapped pages read only as well.
+~~If the Environment is opened read-only then we can make the mmapped pages read only as well. (already done)~~
 
 On win32 we can fallback to the default pagesize of 16kb. No need to continue with 64kb. This requires a few changes in the unittests but simplifies things on all levels.
 
@@ -41,11 +41,11 @@ Another advantage of this approach is that the 32byte block size is no longer re
 
 The freelist ownership can then be moved from the Environment to the Database.
 
-This will also require a migration path. And since we have to change the fileformat, we also can prepare everything for the "Preallocated file space" and for the "Btree rewrite".
-
 Try to optimize everything to get atomic operations and to avoid logging. Also, adjust Changeset::flush if necessary.
 
 A freelist page can be reserved for the index of a specific database. This is required for preallocation of file space.
+
+This will also require a migration path. And since we have to change the fileformat, we also can prepare everything for the "Preallocated file space" and for the "Btree rewrite". The migration path requires an export-tool and an import-tool; both are statically linked.
 
 ### Preallocate file space
 When creating a file, add a new PARAM option which allows to preallocate index storage for N keys. These pages should be aligned in a way that is optimized for VM (unless this adds lots of complexity). The whole index should be prepared on disk:
