@@ -1,5 +1,5 @@
 ### ~~Record Numbers~~
-Currently, whenever the recno is incremented it's stored in the header page. Better do not store the number, but always read it from disk with a cursor (set to last key). This will improve performance, especially when recovery is enabled.
+Whenever the recno is incremented it's currently stored in the header page, which requires flushing the header page in every Transaction. Better do not store the updated recno at all, but but simply read it from the index with a cursor when the database is opened. (use HAM_CURSOR_MOVE_LAST). This will improve performance, especially when recovery is enabled.
 
 ### ~~API cleanups~~
   * rename ham_env_open_ex to ham_env_open, remove ham_open[_ex]
