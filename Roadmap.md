@@ -22,6 +22,8 @@ Currently mmap support is poorly implemented. When opening the database, have a 
 
 On win32 we can fallback to the default pagesize of 16kb. No need to continue with 64kb. This requires a few changes in the unittests but simplifies things on all levels.
 
+Also requires to change the logic regarding cache purging.
+
 Make sure that the documentation and the FAQ are updated.
 
 ### Rewrite the Freelist
