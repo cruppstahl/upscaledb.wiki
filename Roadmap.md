@@ -1,7 +1,7 @@
 ## Record Numbers (done)
 Currently, whenever the recno is incremented it's stored in the header page. Better do not store the number, but always read it from disk with a cursor (set to last key). This will improve performance, especially when recovery is enabled.
 
-## API cleanups
+## API cleanups (done)
   * rename ham_env_open_ex to ham_env_open, remove ham_open[_ex]
   * rename ham_env_create_ex to ham_env_create, remove ham_create[_ex]
   * rename ham_cursor_find_ex to ham_cursor_find
@@ -10,8 +10,10 @@ Currently, whenever the recno is incremented it's stored in the header page. Bet
   * and many others...
 
 These changes also affect the public interfaces of C#, C++ and the Java API!
-
 Also, this requires an overhaul of the documentation.
+
+## Improve fsync performance (done)
+There's no need to fsync in Journal::abort().
 
 ## Rewrite mmap handling
 Currently mmap support is poorly implemented. When opening the database, have a single map on the WHOLE file. The cache then must not free those pages. When creating the file (or when appending pages) mmap will never be called.
@@ -42,9 +44,6 @@ The freelist ownership can then be moved from the Environment to the Database.
 This will also require a migration path. And since we have to change the fileformat, we also can prepare everything for the "Preallocated file space" and for the "Btree rewrite".
 
 Try to optimize everything to get atomic operations and to avoid logging. Also, adjust Changeset::flush if necessary.
-
-## Improve fsync performance
-There's no need to fsync in Journal::abort(). Also, i am not sure if log file AND data file have to be sync'd after an item was written. How can we speed this up? Or what can we do in order to have less fsyncs? I.e. we could try to combine more database operations into a single file update, as long as it stays atomic.
 
 A freelist page can be reserved for the index of a specific database. This is required for preallocation of file space.
 
