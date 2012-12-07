@@ -15,7 +15,7 @@ Also, this requires an overhaul of the documentation.
 ### ~~Improve fsync performance~~
 There's no need to fsync in Journal::abort().
 
-## Rewrite mmap handling
+### Rewrite mmap handling
 Currently mmap support is poorly implemented. When opening the database, have a single map on the WHOLE file. The cache then must not free those pages. When creating the file (or when appending pages) mmap will never be called.
 
 If the Environment is opened read-only then we can make the mmapped pages read only as well.
@@ -24,7 +24,7 @@ On win32 we can fallback to the default pagesize of 16kb. No need to continue wi
 
 Make sure that the documentation and the FAQ are updated.
 
-## Freelist
+### Rewrite the Freelist
 The new freelist stores only empty pages, and it's a linked list. This linked list is also cached
 in memory; the cache is initialized when opening the Environment. The pages are sorted by page ID. If a new page is allocated then the freelist tries to retrieve a page that is closely AFTER the current page.
 If the freelist is empty then it allocates new pages; in this case always allocate more than one page (unless the Environment is optimized for size).
@@ -47,22 +47,22 @@ Try to optimize everything to get atomic operations and to avoid logging. Also, 
 
 A freelist page can be reserved for the index of a specific database. This is required for preallocation of file space.
 
-## Preallocate file space
+### Preallocate file space
 When creating a file, add a new PARAM option which allows to preallocate index storage for N keys. These pages should be aligned in a way that is optimized for VM (unless this adds lots of complexity). The whole index should be prepared on disk:
   # file is truncated to the new size
   # file is mmapped
   # all reserved index pages are moved to the freelist and reserved for this specific database index 
 
-## Transactions
+### Transactions
   * Allow with in-memory Environments
 
-## Transactions
+### Transactions
 Redesign the Transaction implementation and reimplement with std::map; see TODO file for more information
 
-## Rewrite the Python API
+### Rewrite the Python API
 Use boost::python; this should not be that difficult.
 
-## Btree rewrite
+### Btree rewrite
   * Use big pages (128kb or 256kb)
   * --> really? then harddisk writes are not atomic. A high fanout in the btree would allow better concurrency. do some benchmarks against 4kb pages
   * The node is split into "buckets" of 1 or 2 kb size (need to run some tests for the best size)
@@ -100,8 +100,7 @@ Things to look into:
   * need an upgrade path
   * relax btree rules, i.e. avoid frequent merges/splits
 
-## Database Concurrency
-
+### Database Concurrency
 Remove the global page list and move it from the Environment into the Database. The only shared resource is the cache, the configuration (in the header page), the memory allocator and the device.
 
 Also, improve the cache; by default do not reduce it to 2 MB but allocate as much cache as required to keep the whole index in RAM. If there are pure index operations then there should be zero I/O required!
