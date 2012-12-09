@@ -65,6 +65,21 @@ Redesign the Transaction implementation and reimplement with std::map; see TODO 
 Use boost::python; this should not be that difficult.
 
 ### Btree rewrite
+Rewrite the Btree; the ultimate goal is to reduce I/O and improve performance. I/O is reduced by giving users fine-grained control to describe the data, and hamsterdb will select a Btree node format which suits this data. In addition, the BtreeNode will be parameterized through templates, giving an additional performance boost.
+
+Each Btree node can be split into multiple buckets. A bucket can contain the following data:
+  * constant size keys (do not store "size" with each key, uses binary search)
+  * variable size keys (stores "size" with each key, uses linear search)
+  * record IDs (are stored separately from the keys)
+  * inline records (can be stored in BTree leaf if page size is large enough)
+  * overflow for extended keys
+  * overflow for duplicate keys
+  * "lazy inserts" (unsorted keys)
+
+When the Database is created, the user can specify the data type, the record type, the key size, the record size, whether keys or records have fixed sizes etc. This includes data types like UINT8, INT8, UINT16, INT16 etc. For each of these hamsterdb will provide a comparison function and create a BtreeNode based on template parameters with Policies. 
+
+Additional issues:
+
   * Use big pages (128kb or 256kb)
   * --> really? then harddisk writes are not atomic. A high fanout in the btree would allow better concurrency. do some benchmarks against 4kb pages
   * The node is split into "buckets" of 1 or 2 kb size (need to run some tests for the best size)
@@ -73,17 +88,11 @@ Use boost::python; this should not be that difficult.
   * A bucket header contains of the number of elements, the number of free bytes, 8 bytes for flags
   * A bucket is just a list of key/value flags
 
-The buckets can contain several things:
-  * Key/value pairs
-  * An overflow area for an extended key
-  * An overflow area for a duplicate key
-  * An optional bloom filter
-  * A bucket for lazy inserts (unsorted keys, will be sorted on demand)
-
 Extended keys
   * if the key does not fit into the current bucket: move key into the next bucket
   * if the bucket is too small: allocate more buckets directly adjacent to the one with the key
   * if a bucket contains extended keys: fall back to linear search
+  * then remove the prefix key compares, and the compare function no longer needs to check against errors
 
 Duplicate keys
   * the duplicates are stored as flags, key and then a number of record IDs
@@ -99,7 +108,7 @@ Compression
 
 Things to look into:
   * need an incremented approach
-  * need an upgrade path
+  * need an upgrade path (solved via ham_export/ham_import)
   * relax btree rules, i.e. avoid frequent merges/splits
 
 ### Database Concurrency
