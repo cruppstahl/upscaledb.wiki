@@ -78,6 +78,10 @@ Each Btree node can be split into multiple buckets. A bucket can contain the fol
 
 When the Database is created, the user can specify the data type, the record type, the key size, the record size, whether keys or records have fixed sizes etc. This includes data types like UINT8, INT8, UINT16, INT16 etc. For each of these hamsterdb will provide a comparison function and create a BtreeNode based on template parameters with Policies. 
 
+SSD support
+
+  * SSDs have different sector sizes for reading and writing. If a page has "write-size" (around 1 MB), and each bucket fits into a "read size" then each bucket could be read separately.
+
 Additional issues:
 
   * Use big pages (128kb or 256kb)
@@ -116,3 +120,4 @@ Remove the global page list and move it from the Environment into the Database. 
 
 Also, improve the cache; by default do not reduce it to 2 MB but allocate as much cache as required to keep the whole index in RAM. If there are pure index operations then there should be zero I/O required!
 
+Each Database now has its own lock; this includes the Transaction tree. It's a shared read/write lock. I/O operations should be parallelized; especially SSDs can support up to 64 parallel IOps (see http://highscalability.com/blog/2012/12/10/switch-your-databases-to-flash-storage-now-or-youre-doing-it.html). Queue dirty pages in the background and write them asynchronously. Also read pages asynchronously by trying to "look ahead" (unless they're already mapped into memory). 
