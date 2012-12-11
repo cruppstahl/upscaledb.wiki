@@ -66,9 +66,6 @@ The primary motivations for this are:
    * simplify the code
    * streamline memory allocations and use a custom allocator
 
-### Rewrite the Python API
-Use boost::python; this should not be that difficult.
-
 ### Btree rewrite
 Rewrite the Btree; the ultimate goal is to reduce I/O and improve performance. I/O is reduced by giving users fine-grained control to describe the data, and hamsterdb will select a Btree node format which suits this data. In addition, the BtreeNode will be parameterized through templates, giving an additional performance boost.
 
