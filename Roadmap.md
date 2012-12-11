@@ -59,7 +59,12 @@ When creating a file, add a new PARAM option which allows to preallocate index s
   * Allow with in-memory Environments
 
 ### Transactions
-Redesign the Transaction implementation and reimplement with std::map; see TODO file for more information
+Redesign the Transaction implementation and reimplement with std::map; see TODO file for more information.
+
+The primary motivations for this are:
+   * reduce the code base; remove rb.h and others
+   * simplify the code
+   * streamline memory allocations and use a custom allocator
 
 ### Rewrite the Python API
 Use boost::python; this should not be that difficult.
