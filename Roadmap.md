@@ -117,6 +117,9 @@ Things to look into:
   * need an upgrade path (solved via ham_export/ham_import)
   * relax btree rules, i.e. avoid frequent merges/splits
 
+### MySQL support
+Create a MySQL backend for hamsterdb.
+
 ### Database Concurrency
 Remove the global page list and move it from the Environment into the Database. The only shared resource is the cache, the configuration (in the header page), the memory allocator and the device.
 
