@@ -122,4 +122,7 @@ Remove the global page list and move it from the Environment into the Database. 
 
 Also, improve the cache; by default do not reduce it to 2 MB but allocate as much cache as required to keep the whole index in RAM. If there are pure index operations then there should be zero I/O required!
 
-Each Database now has its own lock; this includes the Transaction tree. It's a shared read/write lock. I/O operations should be parallelized; especially SSDs can support up to 64 parallel IOps (see http://highscalability.com/blog/2012/12/10/switch-your-databases-to-flash-storage-now-or-youre-doing-it.html). Queue dirty pages in the background and write them asynchronously. Also read pages asynchronously by trying to "look ahead" (unless they're already mapped into memory). 
+The locking is basically a multiple readers/one writer lock per database. However, long scans should lock the Btree while inserts only write-lock the Transaction tree (and read-lock the Btree when checking for an
+existing key).
+
+Each Database now has its own lock; this includes the Transaction tree. It's a shared read/write lock. I/O operations should be parallelized; especially SSDs can support up to 64 parallel IOps (see http://highscalability.com/blog/2012/12/10/switch-your-databases-to-flash-storage-now-or-youre-doing-it.html). Queue dirty pages in the background and write them asynchronously. Also read pages asynchronously by trying to "look ahead" (unless they're already mapped into memory).
