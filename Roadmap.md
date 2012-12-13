@@ -55,6 +55,9 @@ When creating a file, add a new PARAM option which allows to preallocate index s
   # file is mmapped
   # all reserved index pages are moved to the freelist and reserved for this specific database index 
 
+### Refresh the existing Python API
+It's terribly outdated. Make sure that it works, add it to the main source repository and to the release process.
+
 ### Transactions
   * Allow with in-memory Environments
 
