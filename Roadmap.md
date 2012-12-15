@@ -119,6 +119,7 @@ Things to look into:
   * need an incremented approach
   * need an upgrade path (solved via ham_export/ham_import)
   * relax btree rules, i.e. avoid frequent merges/splits
+  * support TTL
 
 ### MySQL support
 Create a MySQL backend for hamsterdb.
