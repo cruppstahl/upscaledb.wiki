@@ -15,7 +15,7 @@ Also, this requires an overhaul of the documentation.
 ### ~~Improve fsync performance~~
 There's no need to fsync in Journal::abort().
 
-### Rewrite mmap handling
+### ~~Rewrite mmap handling~~
 Currently mmap support is poorly implemented. When opening the database, have a single map on the WHOLE file. The cache then must not free those pages. When creating the file (or when appending pages) mmap will never be called.
 
 ~~If the Environment is opened read-only then we can make the mmapped pages read only as well. (already done)~~
