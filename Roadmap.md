@@ -26,6 +26,9 @@ Also requires to change the logic regarding cache purging.
 
 Make sure that the documentation and the FAQ are updated.
 
+### ~~Transactions~~
+  * Allow with in-memory Environments
+
 ### Rewrite the Freelist
 The new freelist stores only empty pages, and it's a linked list. This linked list is also cached
 in memory; the cache is initialized when opening the Environment. The pages are sorted by page ID. If a new page is allocated then the freelist tries to retrieve a page that is closely AFTER the current page.
@@ -57,9 +60,6 @@ When creating a file, add a new PARAM option which allows to preallocate index s
 
 ### Refresh the existing Python API
 It's terribly outdated. Make sure that it works, add it to the main source repository and to the release process.
-
-### Transactions
-  * Allow with in-memory Environments
 
 ### Transactions
 Redesign the Transaction implementation and reimplement with std::map; see TODO file for more information.
