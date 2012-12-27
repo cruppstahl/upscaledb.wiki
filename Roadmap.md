@@ -52,6 +52,8 @@ A freelist page can be reserved for the index of a specific database. This is re
 
 This will also require a migration path. And since we have to change the fileformat, we also can prepare everything for the "Preallocated file space" and for the "Btree rewrite". The migration path requires an export-tool and an import-tool; both are statically linked.
 
+Also, the header page has now room for more metadata. The current default is 16 databases. Now there should be room for a few thousands. This makes the HAM_PARAM_MAX_DATABASES obsolete.
+
 ### Preallocate file space
 When creating a file, add a new PARAM option which allows to preallocate index storage for N keys. These pages should be aligned in a way that is optimized for VM (unless this adds lots of complexity). The whole index should be prepared on disk:
   # file is truncated to the new size
