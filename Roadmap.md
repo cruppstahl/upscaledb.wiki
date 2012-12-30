@@ -101,9 +101,9 @@ Additional issues:
 
 Extended keys
   * if the key does not fit into the current bucket: move key into the next bucket
-  * if the bucket is too small: allocate more buckets directly adjacent to the one with the key
   * if a bucket contains extended keys: fall back to linear search
   * then remove the prefix key compares, and the compare function no longer needs to check against errors
+  * disallow extended keys if they're > 10% of the pagesize; do NOT move them into an external bucket or blob
 
 Duplicate keys
   * the duplicates are stored as flags, key and then a number of record IDs
