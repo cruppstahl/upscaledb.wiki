@@ -22,3 +22,7 @@ h3. Is hamsterdb thread-safe? Does it support concurrency?
 Since version 2.0.2 hamsterdb is thread safe.
 
 Prior to 2.0.2, the hamsterdb library was thread safe, but the handles (ham_db_t, ham_env_t etc.) are not. If you want to access a handle from several threads, you have to synchronize access with a mutex or a critical section. hamsterdb does not support concurrent Database access.
+
+h3. How do commercial licenses work?
+
+Commercial licenses are sold "per developer". If you have 3 developers working with hamsterdb, then you need 3 licenses. "Working with" is defined as: a developer compiles against the hamsterdb header file and links against one of the hamsterdb libraries.
