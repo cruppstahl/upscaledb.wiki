@@ -29,6 +29,9 @@ Make sure that the documentation and the FAQ are updated.
 ### ~~Transactions~~
   * Allow with in-memory Environments
 
+### Improve performance of cache flushes
+When purging Caches: first collect all page candidates in a separate list (up to 20), and remove them from the cache. Then sort this list by page-id, then flush the pages.
+
 ### Rewrite the Freelist
 The new freelist stores only empty pages, and it's a linked list. This linked list is also cached
 in memory; the cache is initialized when opening the Environment. The pages are sorted by page ID. If a new page is allocated then the freelist tries to retrieve a page that is closely AFTER the current page.
