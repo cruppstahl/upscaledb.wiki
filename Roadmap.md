@@ -29,8 +29,29 @@ Make sure that the documentation and the FAQ are updated.
 ### ~~Transactions~~
   * Allow with in-memory Environments
 
+## 2.1.1
+
+### Improve Caching performance
+This needs a good benchmark - insert random keys up to 20 GB.
+
 ### Improve performance of cache flushes
 When purging Caches: first collect all page candidates in a separate list (up to 20), and remove them from the cache. Then sort this list by page-id, then flush the pages.
+
+### Give cache priority to index pages
+Introduce a new cache size "CACHE_INCREASE_DYNAMICALLY". This keeps all index pages in RAM, and some of the blob pages too.
+
+### AES encryption
+Fix the problems of the previous implementation: 
+  * also include log files
+  * also include journal files
+  * also include header file
+The database header of an encrypted file requires a new magic (i.e. HEN), and the password is specified when opening/creating the environment (HAM_PARAM_ENCRYPTION_PASSWORD). 
+
+Each 16 byte block is encrypted with KEY ^ offset; if direct I/O is required then the data has to be aligned to 16 byte-offsets. The database header (the first 16 bytes including the magic) are not encrypted.
+
+Use the AES implementation from OpenSSL because it includes hardware acceleration.
+
+Only for C/C++, not for Java/.NET.
 
 ### Rewrite the Freelist
 The new freelist stores only empty pages, and it's a linked list. This linked list is also cached
