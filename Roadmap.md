@@ -31,6 +31,8 @@ Make sure that the documentation and the FAQ are updated.
 
 ## 2.1.1
 
+### Provide debian/ubuntu packaging
+
 ### Improve Caching performance
 This needs a good benchmark - insert random keys up to 20 GB.
 
@@ -83,6 +85,8 @@ When creating a file, add a new PARAM option which allows to preallocate index s
   # file is truncated to the new size
   # file is mmapped
   # all reserved index pages are moved to the freelist and reserved for this specific database index 
+
+***
 
 ### Refresh the existing Python API
 It's terribly outdated. Make sure that it works, add it to the main source repository and to the release process.
@@ -146,6 +150,12 @@ Things to look into:
   * need an upgrade path (solved via ham_export/ham_import)
   * relax btree rules, i.e. avoid frequent merges/splits
   * support TTL
+
+### Improve leaf pages caching
+Store start/end key of each leaf page in a separate lookup table in order to avoid btree traversals. This could be part of the hinter.
+
+  * one such cache per database
+  * should work for insert/find/erase
 
 ### MySQL support
 Create a MySQL backend for hamsterdb.
