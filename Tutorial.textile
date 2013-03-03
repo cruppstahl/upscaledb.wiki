@@ -21,6 +21,15 @@ h2. Table of Contents
 ** Building for UNIX/POSIX systems
 ** Building for Microsoft Windows
 ** Porting hamsterdb Embedded Storage to Other Platforms
+* Working with Database Environments [[Working with Database Environments]]
+** Creating a new Environment 
+*** Creating In-Memory Environments 
+** Opening an Environment Opening an Environment
+** Creating a Database in an Environment 
+** Opening a Database in an Environment 
+** Renaming a Database in an Environment 
+** Removing a Database from an Environment 
+** Closing an Environment 
 * Creating a Database [[Tut03 Creating a Database]]
 ** Creating an In-Memory Database 
 ** Creating a Record Number Database 
@@ -41,15 +50,6 @@ h2. Table of Contents
 ** Cloning a Database Cursor
 ** Closing a Database Cursor
 * Closing a Database [[Tut11 Closing a Database]]
-* Working with Database Environments [[Tut12 Working with Database Environments]]
-** Creating a new Environment 
-*** Creating In-Memory Environments 
-** Opening an Environment Opening an Environment
-** Creating a Database in an Environment 
-** Opening a Database in an Environment 
-** Renaming a Database in an Environment 
-** Removing a Database from an Environment 
-** Closing an Environment 
 * Working with Duplicate Keys [[Tut13 Working with Duplicate Keys]]
 ** Enabling Duplicate Keys 
 ** Inserting Duplicate Keys 
