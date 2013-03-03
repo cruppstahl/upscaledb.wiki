@@ -17,7 +17,7 @@ h2. Table of Contents
 ** More Documentation on hamsterdb Embedded Storage 
 ** Obtaining the Most Recent Versions
 ** hamsterdb Embedded Storage Licensing
-* Getting Started [[Tut02 Getting Started]]
+* Getting Started [[Getting Started]]
 ** Building for UNIX/POSIX systems
 ** Building for Microsoft Windows
 ** Porting hamsterdb Embedded Storage to Other Platforms
