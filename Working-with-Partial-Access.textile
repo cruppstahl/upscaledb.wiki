@@ -1,9 +1,12 @@
 h1. Working with Partial Access
 
 (Implemented in version 1.1.3)
+
+Partial Access is not supported if Transactions are enabled!
+
 In some scenarios, inserting or looking up a record in one single operation may be difficult - i.e. if the record is too big. For such cases hamsterdb offers "Partial Access" to a record. This can be used to read and write several chunks of a huge record, or to "stream" data from or to the Database.
 
-With Partial Access, records can be read or written in several smaller steps. If the flag @HAM_PARTIAL@ is specified in @ham_insert@ or @ham_find@ (or one of the corresponding cursor functions), then hamsterdb will evaluate the fields @record->partial_offset@ and @record->partial_size@.
+With Partial Access, records can be read or written in several smaller steps. If the flag @HAM_PARTIAL@ is specified in @ham_db_insert@ or @ham_db_find@ (or one of the corresponding cursor functions), then hamsterdb will evaluate the fields @record->partial_offset@ and @record->partial_size@.
 
 When writing a partial record, hamsterdb will write @record->partial_size@ bytes of the record data at offset @record->partial_offset@. The full record size will always be given in @record->size@. When a record is overwritten (see @HAM_OVERWRITE@) with a different @record->size@, the record will grow or shrink.
 
