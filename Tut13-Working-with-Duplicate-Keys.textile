@@ -8,17 +8,17 @@ h2. Enabling Duplicate Keys
 
 Duplicate keys have to be enabled when the Database is created with @ham_create_ex@ or @ham_env_create_db@. The flag is called @HAM_ENABLE_DUPLICATES@.
 
-pre. if ((st = ham_create_ex(db, "test.db", HAM_ENABLE_DUPLICATES,
+pre. if ((st = ham_env_create_db(env, &db, 1, HAM_ENABLE_DUPLICATES,
                      0664, 0)) != HAM_SUCCESS) {
-    printf("ham_create_ex failed: %d (%s)\n", st, ham_strerror(st));
+    printf("ham_env_create_db failed: %d (%s)\n", st, ham_strerror(st));
     exit(-1);
 }
 
 h2. Inserting Duplicate Keys
 
-To insert a duplicate key, call @ham_insert@ or @ham_cursor_insert@ with the flag @HAM_DUPLICATE@. If you do not specify this flag and the key already exists, the status @HAM_DUPLICATE_KEY@ is returned. If the flag is specified, but the key does not yet exist, it is inserted just as if the flag was not specified.
+To insert a duplicate key, call @ham_db_insert@ or @ham_cursor_insert@ with the flag @HAM_DUPLICATE@. If you do not specify this flag and the key already exists, the status @HAM_DUPLICATE_KEY@ is returned. If the flag is specified, but the key does not yet exist, it is inserted just as if the flag was not specified.
 
-Note that you can modify the order of the inserted records by specifying one of the flags @HAM_DUPLICATE_INSERT_BEFORE@, @HAM_DUPLICATE_INSERT_AFTER@, @HAM_DUPLICATE_INSERT_FIRST@ or @HAM_DUPLICATE_INSERT_LAST@ to @ham_cursor_insert@. The default is @HAM_DUPLICATE_INSERT_LAST@, which is also the behavior of @ham_insert@.
+Note that you can modify the order of the inserted records by specifying one of the flags @HAM_DUPLICATE_INSERT_BEFORE@, @HAM_DUPLICATE_INSERT_AFTER@, @HAM_DUPLICATE_INSERT_FIRST@ or @HAM_DUPLICATE_INSERT_LAST@ to @ham_cursor_insert@. The default is @HAM_DUPLICATE_INSERT_LAST@, which is also the behaviour of @ham_db_insert@.
 
 The following snippet inserts five duplicate keys.
 
@@ -34,7 +34,7 @@ key.size=strlen(key.data)+1; /* +1 for the terminating zero-byte */
 pre. for (i=0; i<5; i++) {
     record.data=&i;
     record.size=sizeof(i);
-    if ((st=ham_insert(db, NULL, &key, &record,
+    if ((st=ham_db_insert(db, NULL, &key, &record,
             HAM_DUPLICATE))!=HAM_SUCCESS) {
         printf("ham_insert failed: %d (%s)\n", st, ham_strerror(st));
         exit(-1);
@@ -43,9 +43,9 @@ pre. for (i=0; i<5; i++) {
 
 h2. Traversing Duplicate Keys
 
-Duplicate keys and their records can only be traversed with a Cursor; @ham_find@ always returns the first duplicate record.
+Duplicate keys and their records can only be traversed with a Cursor; @ham_db_find@ always returns the first duplicate record.
 
-The default behavior of @ham_cursor_move@ is to traverse also all duplicate keys. However, duplicate keys can be omitted by specifying the flag @HAM_SKIP_DUPLICATES@, and the Cursor can be forced to only step through duplicates of the current key with the flag @HAM_ONLY_DUPLICATES@ (in this case, @ham_cursor_move@ returns @HAM_KEY_NOT_FOUND@ if the last duplicate key is reached).
+The default behaviour of @ham_cursor_move@ is to traverse also all duplicate keys. However, duplicate keys can be omitted by specifying the flag @HAM_SKIP_DUPLICATES@, and the Cursor can be forced to only step through duplicates of the current key with the flag @HAM_ONLY_DUPLICATES@ (in this case, @ham_cursor_move@ returns @HAM_KEY_NOT_FOUND@ if the last duplicate key is reached).
 
 The following snippet moves a Cursor to the first duplicate with the key "numbers", and then traverses all duplicates of this key.
 
@@ -68,11 +68,11 @@ pre. do {
 
 h2. Replacing Duplicate Keys
 
-The records of a duplicate key can be overwritten with @ham_cursor_overwrite@. There is no difference between overwriting a record of a duplicate key and a non-duplicate key. If @ham_insert@ is used with the flag @HAM_OVERWRITE@, only the first duplicate record is overwritten.
+The records of a duplicate key can be overwritten with @ham_cursor_overwrite@. There is no difference between overwriting a record of a duplicate key and a non-duplicate key. If @ham_db_insert@ is used with the flag @HAM_OVERWRITE@, only the first duplicate record is overwritten.
 
 h2. Get the Number of Duplicate Keys
 
-You can always check the number of duplicate keys with @ham_cursor_get_duplicate_count@. Move a Cursor to the key (either with @ham_cursor_find@ or @ham_cursor_move@), and call @ham_cursor_get_duplicate_count@. If a key does not have duplicates, @ham_cursor_count@ will return 1 in its count parameter. Otherwise it returns the number of duplicate keys.
+You can always check the number of duplicate keys with @ham_cursor_get_duplicate_count@. Move a Cursor to the key (either with @ham_cursor_find@ or @ham_cursor_move@), and call @ham_cursor_get_duplicate_count@. If a key does not have duplicates, @ham_cursor_get_duplicate_count@ will return 1 in its count parameter. Otherwise it returns the number of duplicate keys.
 
 pre. ham_status_t
 ham_cursor_get_duplicate_count(ham_cursor_t *cursor, ham_size_t *count, 
@@ -87,7 +87,7 @@ memset(&key, 0, sizeof(key));
 key.data="numbers";
 key.size=strlen(key.data)+1; /* +1 for the terminating zero-byte */
 
-pre. if ((st=ham_cursor_find(cursor, &key, 0))!=HAM_SUCCESS)
+pre. if ((st=ham_cursor_find(cursor, &key, &rec, 0))!=HAM_SUCCESS)
     ; // handle error
 pre. if ((st=ham_cursor_get_duplicate_count(cursor, &count, 0))!=HAM_SUCCESS)
     ; // handle error
@@ -95,28 +95,9 @@ printf("key 'numbers' has %d duplicate keys\n", count);
 
 h2. Deleting Duplicate Keys
 
-In this case, @ham_erase@ and @ham_cursor_erase@ behave differently. @ham_erase@ deletes the key and all duplicate records at once. @ham_cursor_erase@ only deletes the duplicate to which it points.
+In this case, @ham_db_erase@ and @ham_cursor_erase@ behave differently. @ham_db_erase@ deletes the key and all duplicate records at once. @ham_cursor_erase@ only deletes the duplicate to which it points.
 
 pre. if ((st=ham_cursor_erase(cursor, 0))!=HAM_SUCCESS)
     ; // handle error
 
-h2. Sort order of Duplicate Keys
 
-Per default, when a new duplicate key is inserted, it will appended after all other duplicates of the same key - as if you would specify the flag @HAM_DUPLICATE_INSERT_LAST@.
-
-This behavior can be overwritten by setting the flag @HAM_SORT_DUPLICATES@ in combination with @HAM_ENABLE_DUPLICATES@ when creating or opening the Database. The default sort order will be based on @memcpy(2)@ and can be overwritten by installing a callback function which compares two records of the duplicate key.
-
-Such a compare function can be installed using the function @ham_set_duplicate_compare_func@.
-
-Here's the function declaration and the typedef declaration for a compare function.
-
-pre. typedef int HAM_CALLCONV (*ham_duplicate_compare_func_t)(ham_db_t *db, 
-                                  const ham_u8_t *lhs, ham_size_t lhs_length, 
-                                  const ham_u8_t *rhs, ham_size_t rhs_length);
-
-pre. ham_status_t
-ham_set_duplicate_compare_func(ham_db_t *db, ham_duplicate_compare_func_t foo);
-
-"API reference for ham_set_duplicate_compare_func":http://hamsterdb.com/public/scripts/html_www/group__ham__database.html#ga7074b9b0fa6366c2156b82659e05665f
-
-Sorting the duplicates comes with a small performance penalty compared to sequential inserts.
