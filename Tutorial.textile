@@ -34,7 +34,7 @@ h2. Table of Contents
 ** Creating an In-Memory Database 
 ** Creating a Record Number Database 
 * Opening a Database [[Opening a Database]]
-* Changing the Default Key Sorting [[Tut05 Changing the Key Sorting]]
+* Changing the Default Key Sorting [[Changing the Key Sorting]]
 ** The Prefix Comparison Function 
 * Inserting Database Items [[Tut06 Inserting Database Items]]
 * Deleting Database Items [[Tut07 Deleting Database Items]]
