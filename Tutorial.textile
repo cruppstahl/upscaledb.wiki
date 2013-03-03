@@ -49,7 +49,7 @@ h2. Table of Contents
 ** Deleting Database Items with Cursors
 ** Cloning a Database Cursor
 ** Closing a Database Cursor
-* Closing a Database [[Tut11 Closing a Database]]
+* Closing a Database [[Closing a Database]]
 * Working with Duplicate Keys [[Working with Duplicate Keys]]
 ** Enabling Duplicate Keys 
 ** Inserting Duplicate Keys 
@@ -57,14 +57,14 @@ h2. Table of Contents
 ** Replacing Duplicate Keys 
 ** Get the Number of Duplicate Keys 
 ** Deleting Duplicate Keys 
-* Working with Transactions [[Tut14 Working with Transactions]]
+* Working with Transactions [[Working with Transactions]]
 ** Transaction support in hamsterdb Embedded Storage 
 ** Enabling Transactions 
 ** Beginning a new Transaction 
 ** Using Transactions 
 ** Committing a Transaction 
 ** Aborting a Transaction 
-* Approximate Matching [[Tut15 Approximate Matching]]
-* Accessing Remote Databases [[Tut18 Remote Databases]]
-* The C++ API [[Tut16 The C++ API]]
-* Troubleshooting [[Tut17 Troubleshooting]]
+* Approximate Matching [[Approximate Matching]]
+* Accessing Remote Databases [[Remote Databases]]
+* The C++ API [[The C++ API]]
+* Troubleshooting [[Troubleshooting]]
