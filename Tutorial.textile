@@ -30,7 +30,7 @@ h2. Table of Contents
 ** Renaming a Database in an Environment 
 ** Removing a Database from an Environment 
 ** Closing an Environment 
-* Creating a Database [[Tut03 Creating a Database]]
+* Creating a Database [[Creating a Database]]
 ** Creating an In-Memory Database 
 ** Creating a Record Number Database 
 * Opening a Database [[Tut04 Opening a Database]]
