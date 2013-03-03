@@ -4,7 +4,7 @@ hamsterdb Embedded Storage ("hamsterdb") is a lightweight embedded database engi
 
 h2. Material Covered
 
-This document applies to hamsterdb Embedded Storage version 1.1.*. The author will update the tutorial whenever the API changes. However, the hamsterdb Embedded Storage API is very stable and so this tutorial should also apply to future versions of hamsterdb Embedded Storage.
+This document applies to hamsterdb Embedded Storage version 2.1.*. The author will update the tutorial whenever the API changes. However, the hamsterdb Embedded Storage API is very stable and so this tutorial should also apply to future versions of hamsterdb Embedded Storage.
 
 h2. Conventions Used in this Tutorial
 
