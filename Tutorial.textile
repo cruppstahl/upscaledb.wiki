@@ -40,7 +40,7 @@ h2. Table of Contents
 * Deleting Database Items [[Deleting Database Items]]
 * Looking up Database Items [[Looking up Database Items]]
 * Working with Partial Access [[Working with Partial Access]]
-* Working with Database Cursors [[Tut10 Working with Database Cursors]]
+* Working with Database Cursors [[Working with Database Cursors]]
 ** Creating a Database Cursor 
 ** Moving Database Cursors 
 ** Inserting Database Items with Cursors
@@ -50,14 +50,13 @@ h2. Table of Contents
 ** Cloning a Database Cursor
 ** Closing a Database Cursor
 * Closing a Database [[Tut11 Closing a Database]]
-* Working with Duplicate Keys [[Tut13 Working with Duplicate Keys]]
+* Working with Duplicate Keys [[Working with Duplicate Keys]]
 ** Enabling Duplicate Keys 
 ** Inserting Duplicate Keys 
 ** Traversing Duplicate Keys 
 ** Replacing Duplicate Keys 
 ** Get the Number of Duplicate Keys 
 ** Deleting Duplicate Keys 
-** Sort order of Duplicate Keys 
 * Working with Transactions [[Tut14 Working with Transactions]]
 ** Transaction support in hamsterdb Embedded Storage 
 ** Enabling Transactions 
