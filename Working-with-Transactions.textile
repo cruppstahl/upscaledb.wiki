@@ -28,9 +28,9 @@ h2. Enabling Transactions
 
 Transaction support has to be explicitly enabled with the flag @HAM_ENABLE_TRANSACTIONS@ when creating or opening an Environment or a Database. The support for Transactions comes with a certain cost regarding performance, because it implicitly enables logging/recovery. The following code enables the use of Transactions:
 
-pre. st=ham_env_create_ex(env, "test.db", HAM_ENABLE_TRANSACTIONS, 0644, 0);
+pre. st=ham_env_create(&env, "test.db", HAM_ENABLE_TRANSACTIONS, 0644, 0);
 if (st!=HAM_SUCCESS) {
-    printf("ham_env_create_ex failed: %d (%s)\n", st, ham_strerror(st));
+    printf("ham_env_create failed: %d (%s)\n", st, ham_strerror(st));
     exit(-1);
 }
 
@@ -49,12 +49,12 @@ h2. Using Transactions
 
 A Transaction can be used with the following functions:
 
-    * ham_insert
-    * ham_erase
-    * ham_find
+    * ham_db_insert
+    * ham_db_erase
+    * ham_db_find
     * ham_cursor_create
 
-In all four cases, the second parameter is the Transaction handle. The following example illustrates how to insert an item with a transactional @ham_insert@; the use of the other three functions is very similar. The changes to the Database are only written if the Transaction is committed! If it is aborted or the application crashes, the changes are not written.
+In all four cases, the second parameter is the Transaction handle. The following example illustrates how to insert an item with a transactional @ham_db_insert@; the use of the other three functions is very similar. The changes to the Database are only written if the Transaction is committed! If it is aborted or the application crashes, the changes are not written.
 
 pre. ham_txn_t *txn; 
 if ((st=ham_txn_begin(&txn, db, 0))) {
@@ -62,7 +62,7 @@ if ((st=ham_txn_begin(&txn, db, 0))) {
     exit(-1);
 }
 
-pre. st=ham_insert(db, txn, key, record, 0);
+pre. st=ham_db_insert(db, txn, key, record, 0);
 if (st!=HAM_SUCCESS) {
     printf("ham_insert failed: %d (%s)\n", st, ham_strerror(st));
     exit(-1);
