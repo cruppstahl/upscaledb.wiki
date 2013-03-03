@@ -24,6 +24,10 @@ ham_env_create(ham_env_t **env, const char *filename, ham_u32_t flags, ham_u32_t
 
 @ham_env_create@ expects a variable length parameter list; the parameters @HAM_PARAM_PAGESIZE@, @HAM_PARAM_CACHESIZE@ and @HAM_PARAM_LOG_DIRECTORY@ are supported. These parameters are all explained in the header file or the API reference.
 
+The @mode@ specifies the file access rights for the newly created file. On Linux and Unix, they are identical to the parameter you would give to the chmod command to change the access rights. If you do not know what to specify, an (octal) 0664 might be ok for you - this gives read/write-rights to your own user and all users in the same group, and read-only rights to anyone else.
+
+On Microsoft Windows, the @mode@ parameter is ignored.
+
 Here's the code for creating a hamsterdb Environment:
 
 pre. #include <stdio.h>  // for printf
