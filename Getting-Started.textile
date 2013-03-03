@@ -38,4 +38,4 @@ h3. Porting hamsterdb Embedded Storage to Other Platforms
 
 Compiling hamsterdb without the provided autoconf or Visual Studio files is easy. There are a few preprocessor macros which are mandatory, and some others which are optional. They are described in the README file of the hamsterdb source distribution.
 
-If you want to port hamsterdb to another operating system or hardware platform, you will most likely have to make some modifications. All operating system-specific functions are declared in __src/os.h__ and defined in either __src/os_win32.c__ or __src/os_posix.c__. Please get in touch with the author of hamsterdb to get help with these topics.
+If you want to port hamsterdb to another operating system or hardware platform, you will most likely have to make some modifications. All operating system-specific functions are declared in __src/os.h__ and defined in either __src/os_win32.cc__ or __src/os_posix.cc__. Please get in touch with the author of hamsterdb to get help with these topics.
