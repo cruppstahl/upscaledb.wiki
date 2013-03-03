@@ -1,16 +1,16 @@
 h1. Opening a Database
 
-Opening an existing Database is also a two-step process. First, you have to allocate a Database handle with @ham_new@, and then you open the Database file. We already know how to allocate the handle. To open the Database file, you have to use the API function @ham_open_ex@.
+Opening an existing Database is very similar to creating a new one. To open the Database you have to use the API function @ham_env_open_db@.
 
 pre. 
 ham_status_t
-ham_open_ex(ham_db_t *db, const char *filename, ham_u32_t flags, 
+ham_env_open_db(ham_env_t *env, ham_db_t **db, ham_u16_t name, ham_u32_t flags, 
             ham_parameter_t *parameter);
 
-"API reference ham_open_ex":http://hamsterdb.com/public/scripts/html_www/group__ham__database.html#ga7b1ae31472d71ae215249295457d23f9
+"API reference ham_env_open_db":http://hamsterdb.com/public/scripts/html_www/group__ham__database.html#ga7b1ae31472d71ae215249295457d23f9
 
-The parameters are very similar to @ham_create_ex@. Only the @mode@ parameter is missing. 
+The parameters are very similar to @ham_env_create_db@.
 
-There is one flag which might be useful from time to time: @HAM_READ_ONLY@ . This flag opens the Database for read-only access, and all write modifications (inserting or deleting items) fail with the error @HAM_DB_READ_ONLY@. Other flags are explained in the API reference.
+There is one flag which might be useful from time to time: @HAM_READ_ONLY@ . This flag opens the Database for read-only access, and all write modifications (inserting or deleting items) fail with the error @HAM_READ_ONLY@. Other flags are explained in the API reference.
 
-@ham_open_ex@ also uses variable length parameter lists. Currently, only the cache size can be specified as a parameter (@HAM_PARAM_CACHESIZE@). See the section [[Tut03 Creating a Database]] on how to use and initialize parameter lists.
+@ham_env_open_db@ also uses variable length parameter lists, but this parameter is currently not used, therefore it must be set to NULL.
