@@ -21,7 +21,7 @@ h2. Table of Contents
 ** Building for UNIX/POSIX systems
 ** Building for Microsoft Windows
 ** Porting hamsterdb Embedded Storage to Other Platforms
-* Working with Database Environments [[Tut12 Working with Database Environments]]
+* Working with Environments [[Working with Environments]]
 ** Creating a new Environment 
 *** Creating In-Memory Environments 
 ** Opening an Environment Opening an Environment
