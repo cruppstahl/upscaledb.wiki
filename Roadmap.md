@@ -31,17 +31,6 @@ Make sure that the documentation and the FAQ are updated.
 
 ## 2.1.1
 
-### Provide debian/ubuntu packaging
-
-### Improve Caching performance
-This needs a good benchmark - insert random keys up to 20 GB.
-
-### Improve performance of cache flushes
-When purging Caches: first collect all page candidates in a separate list (up to 20), and remove them from the cache. Then sort this list by page-id, then flush the pages.
-
-### Give cache priority to index pages
-Introduce a new cache size "CACHE_INCREASE_DYNAMICALLY". This keeps all index pages in RAM, and some of the blob pages too.
-
 ### AES encryption
 Fix the problems of the previous implementation: 
   * also include log files
@@ -61,24 +50,21 @@ in memory; the cache is initialized when opening the Environment. The pages are 
 If the freelist is empty then it allocates new pages; in this case always allocate more than one page (unless the Environment is optimized for size).
 
 Every blob page header has persistent information about the free space:
-  * total number of free bytes
-  * size of largest block
-  * size of smallest block
+  * total number of used bytes
 In addition it stores the non-persistent information about the currently known free blobs. This information is not re-created when the database is reopened (we *could* store it in the header page though). Also, we can remove some elements from the blob header structure, making it smaller (i.e. compressed size/original size etc).
 
 If a page is empty (number of free bytes == usable pagesize) the page is moved to the freelist.
 
 Another advantage of this approach is that the 32byte block size is no longer required. This forces records to be aligned to 32byte boundaries, which can cause a big overhead for small records. (Indeed bdb files are a bit smaller than hamsterdb files).
 
-The freelist ownership can then be moved from the Environment to the Database.
+The freelist ownership can then be moved from the Environment to the Database (now or later).
 
 Try to optimize everything to get atomic operations and to avoid logging. Also, adjust Changeset::flush if necessary.
 
-A freelist page can be reserved for the index of a specific database. This is required for preallocation of file space.
+This will also require a migration path. And since we have to change the fileformat, we also can prepare everything for the "Preallocated file space" and for the "Btree rewrite". The migration path requires an export-tool and an import-tool. The export tool is linked statically.
 
-This will also require a migration path. And since we have to change the fileformat, we also can prepare everything for the "Preallocated file space" and for the "Btree rewrite". The migration path requires an export-tool and an import-tool; both are statically linked.
-
-Also, the header page has now room for more metadata. The current default is 16 databases. Now there should be room for a few thousands. This makes the HAM_PARAM_MAX_DATABASES obsolete.
+### Reduce file size
+If a lot of pages are moved to the freelist then the filesize can be reduced.
 
 ### Preallocate file space
 When creating a file, add a new PARAM option which allows to preallocate index storage for N keys. These pages should be aligned in a way that is optimized for VM (unless this adds lots of complexity). The whole index should be prepared on disk:
@@ -86,18 +72,22 @@ When creating a file, add a new PARAM option which allows to preallocate index s
   # file is mmapped
   # all reserved index pages are moved to the freelist and reserved for this specific database index 
 
+### Improve Caching performance
+This needs a good benchmark - insert random keys up to 20 GB.
+
+### Improve performance of cache flushes
+When purging Caches: first collect all page candidates in a separate list (up to 20), and remove them from the cache. Then sort this list by page-id, then flush the pages.
+
+### Give cache priority to index pages
+Introduce a new cache size "CACHE_INCREASE_DYNAMICALLY". This keeps all index pages in RAM, and some of the blob pages too.
+
 ***
 
 ### Refresh the existing Python API
 It's terribly outdated. Make sure that it works, add it to the main source repository and to the release process.
 
 ### Transactions
-Redesign the Transaction implementation and reimplement with std::map; see TODO file for more information.
-
-The primary motivations for this are:
-   * reduce the code base; remove rb.h and others
-   * simplify the code
-   * streamline memory allocations and use a custom allocator
+Use an arena allocator for all the allocations related to a single Transaction. 
 
 ### Btree rewrite
 Rewrite the Btree; the ultimate goal is to reduce I/O and improve performance. I/O is reduced by giving users fine-grained control to describe the data, and hamsterdb will select a Btree node format which suits this data. In addition, the BtreeNode will be parameterized through templates, giving an additional performance boost. Also, the changes should concentrate on reducing the I/O when recovery is enabled; i.e. if key and record are < 20 bytes then both could be stored in the leaf. Subsequent updates to the same leaf can then be combined into a single atomic flush to disk.
@@ -162,6 +152,8 @@ Create a MySQL backend for hamsterdb.
 
 ### Database Concurrency
 Remove the global page list and move it from the Environment into the Database. The only shared resource is the cache, the configuration (in the header page), the memory allocator and the device.
+
+Split the freelist; the list with 100% empty pages is stored per environment, but each Database has its own freelist for blobs. A blob page is never shared between databases.
 
 Also, improve the cache; by default do not reduce it to 2 MB but allocate as much cache as required to keep the whole index in RAM. If there are pure index operations then there should be zero I/O required!
 
