@@ -31,19 +31,6 @@ Make sure that the documentation and the FAQ are updated.
 
 ## 2.1.1
 
-### AES encryption
-Fix the problems of the previous implementation: 
-  * also include log files
-  * also include journal files
-  * also include header file
-The database header of an encrypted file requires a new magic (i.e. HEN), and the password is specified when opening/creating the environment (HAM_PARAM_ENCRYPTION_PASSWORD). 
-
-Each 16 byte block is encrypted with KEY ^ offset; if direct I/O is required then the data has to be aligned to 16 byte-offsets. The database header (the first 16 bytes including the magic) are not encrypted.
-
-Use the AES implementation from OpenSSL because it includes hardware acceleration.
-
-Only for C/C++, not for Java/.NET.
-
 ### Rewrite the Freelist
 The new freelist stores only empty pages, and it's a linked list. This linked list is also cached
 in memory; the cache is initialized when opening the Environment. The pages are sorted by page ID. If a new page is allocated then the freelist tries to retrieve a page that is closely AFTER the current page.
@@ -63,28 +50,42 @@ Try to optimize everything to get atomic operations and to avoid logging. Also, 
 
 This will also require a migration path. And since we have to change the fileformat, we also can prepare everything for the "Preallocated file space" and for the "Btree rewrite". The migration path requires an export-tool and an import-tool. The export tool is linked statically.
 
+
+### Improve client/server performance
+The client/server performance is currently 10 times slower than local access. Investigate why, and try to come up with a fix (without rewriting the whole thing).
+
 ### Reduce file size
 If a lot of pages are moved to the freelist then the filesize can be reduced.
+
+### Improve Caching performance
+This needs a good benchmark - insert random keys up to 20 GB.
+
+### Improve performance of cache flushes
+When purging Caches: first collect all page candidates in a separate list (up to 20), and remove them from the cache. Then sort this list by page-id, then flush the pages with writev.
+
+### Give cache priority to index pages
+Introduce a new cache size "CACHE_USE_AS_MUCH_AS_YOU_WANT". This keeps all index pages in RAM, and some of the blob pages too.
+
+***
+
+### AES encryption
+Fix the problems of the previous implementation: 
+  * also include log files
+  * also include journal files
+  * also include header file
+The database header of an encrypted file requires a new magic (i.e. HEN), and the password is specified when opening/creating the environment (HAM_PARAM_ENCRYPTION_PASSWORD). 
+
+Each 16 byte block is encrypted with KEY ^ offset; if direct I/O is required then the data has to be aligned to 16 byte-offsets. The database header (the first 16 bytes including the magic) are not encrypted.
+
+Use the AES implementation from OpenSSL because it includes hardware acceleration.
+
+Only for C/C++, not for Java/.NET.
 
 ### Preallocate file space
 When creating a file, add a new PARAM option which allows to preallocate index storage for N keys. These pages should be aligned in a way that is optimized for VM (unless this adds lots of complexity). The whole index should be prepared on disk:
   # file is truncated to the new size
   # file is mmapped
   # all reserved index pages are moved to the freelist and reserved for this specific database index 
-
-### Improve Caching performance
-This needs a good benchmark - insert random keys up to 20 GB.
-
-### Improve performance of cache flushes
-When purging Caches: first collect all page candidates in a separate list (up to 20), and remove them from the cache. Then sort this list by page-id, then flush the pages.
-
-### Give cache priority to index pages
-Introduce a new cache size "CACHE_INCREASE_DYNAMICALLY". This keeps all index pages in RAM, and some of the blob pages too.
-
-***
-
-### Refresh the existing Python API
-It's terribly outdated. Make sure that it works, add it to the main source repository and to the release process.
 
 ### Transactions
 Use an arena allocator for all the allocations related to a single Transaction. 
@@ -94,39 +95,31 @@ Rewrite the Btree; the ultimate goal is to reduce I/O and improve performance. I
 
 Each Btree node can be split into multiple buckets. A bucket can contain the following data:
   * constant size keys (do not store "size" with each key, uses binary search)
-  * variable size keys (stores "size" with each key, uses linear search)
+  * variable size keys (stores "size" with each key, uses linear search with help of skip list)
   * record IDs (are stored separately from the keys)
   * inline records (can be stored in BTree leaf if page size is large enough)
-  * overflow for extended keys
-  * overflow for duplicate keys
-  * "lazy inserts" (unsorted keys)
+  * extended keys are no longer required because variable size keys are stored in the page node
+  * rewrite duplicate keys - WITHOUT a duplicate table!
+  * "lazy inserts": keys are appended to the page and only inserted when a lookup is made
 
 When the Database is created, the user can specify the data type, the record type, the key size, the record size, whether keys or records have fixed sizes etc. This includes data types like UINT8, INT8, UINT16, INT16 etc. For each of these hamsterdb will provide a comparison function and create a BtreeNode based on template parameters with Policies. 
 
-SSD support
-
-  * SSDs have different sector sizes for reading and writing. If a page has "write-size" (around 1 MB), and each bucket fits into a "read size" then each bucket could be read separately.
-
 Additional issues:
 
-  * Use big pages (128kb or 256kb)
-  * --> really? then harddisk writes are not atomic. A high fanout in the btree would allow better concurrency. do some benchmarks against 4kb pages
-  * The node is split into "buckets" of 1 or 2 kb size (need to run some tests for the best size)
-  * The node contains a header, the bucket headers and the buckets
-  * The node header contains a magic, a version, the number of buckets and the offset of the bucket headers
-  * A bucket header contains of the number of elements, the number of free bytes, 8 bytes for flags
-  * A bucket is just a list of key/value flags
+  * The node header contains a magic, a version, an optional checksum and a description of the node format
 
 Extended keys
-  * if the key does not fit into the current bucket: move key into the next bucket
-  * if a bucket contains extended keys: fall back to linear search
-  * then remove the prefix key compares, and the compare function no longer needs to check against errors
   * disallow extended keys if they're > 10% of the pagesize; do NOT move them into an external bucket or blob
+  * just store the key in the node
+  * if a node contains extended keys: fall back to linear search (with help of a skip list)
+  *  remove the prefix key compares, and the compare function no longer needs to check against errors
 
 Duplicate keys
-  * the duplicates are stored as flags, key and then a number of record IDs
-  * if necessary, allocate more adjacent blogs
-  * if a bucket contains duplicates: fall back to linear search
+  * the duplicates are stored as flags, key, counter followed by a number of record IDs
+  * what if the node overflows? move to a new node, allocate a new key (with an incremented counter)??
+    -> how are others solving that problem? do they return an error?
+  * use a variable-length encoding for the counter
+  * if a node contains duplicates: fall back to linear search (with help of a skip list)
 
 Compression
   * default: each key size is the same
@@ -137,9 +130,9 @@ Compression
 
 Things to look into:
   * need an incremented approach
-  * need an upgrade path (solved via ham_export/ham_import)
+  * need an upgrade path (already solved via ham_export/ham_import)
   * relax btree rules, i.e. avoid frequent merges/splits
-  * support TTL
+  * support TTL/time series???
 
 ### Improve leaf pages caching
 Store start/end key of each leaf page in a separate lookup table in order to avoid btree traversals. This could be part of the hinter.
@@ -161,3 +154,9 @@ The locking is basically a multiple readers/one writer lock per database. Howeve
 existing key).
 
 Each Database now has its own lock; this includes the Transaction tree. It's a shared read/write lock. I/O operations should be parallelized; especially SSDs can support up to 64 parallel IOps (see http://highscalability.com/blog/2012/12/10/switch-your-databases-to-flash-storage-now-or-youre-doing-it.html). Queue dirty pages in the background and write them asynchronously. Also read pages asynchronously by trying to "look ahead" (unless they're already mapped into memory).
+
+Ultimately, 95% of the operations should be parallel: Transactions only modify RAM (while requiring btree reads), only Transaction flushes are really writing. And then maybe it's sufficient if they lock a subtree (?).
+
+### Scans
+
+Scans are read-only operations applying predicates. The trick is that multiple threads can run scans, but in the database engine everything is traversed only once, and the key/value pairs are sent to the scan handlers in parallel. There's a design document with more information.
