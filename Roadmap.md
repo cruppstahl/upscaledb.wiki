@@ -134,6 +134,15 @@ Things to look into:
   * relax btree rules, i.e. avoid frequent merges/splits
   * support TTL/time series???
 
+Roadmap:
+  * rewrite the existing functionality with a template class
+  * add support for fixed length keys (INT8, UINT8, INT16, UINT16, INT32, UINT32, FLOAT, DOUBLE, STRING[], BLOB[])
+  * add support for variable length keys (STRING, BLOB) with linear search, skip list
+  * remove extended key handling
+  * rewrite duplicate key support
+  * add support for fixed length records that can be embedded in the node
+  * add row level compression
+
 ### Improve leaf pages caching
 Store start/end key of each leaf page in a separate lookup table in order to avoid btree traversals. This could be part of the hinter.
 
