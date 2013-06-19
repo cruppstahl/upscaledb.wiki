@@ -31,7 +31,7 @@ Make sure that the documentation and the FAQ are updated.
 
 ## 2.1.1
 
-### Rewrite the Freelist
+### ~~Rewrite the Freelist~~ (cancelled, no performance gain)
 The new freelist stores only empty pages, and it's a linked list. This linked list is also cached
 in memory; the cache is initialized when opening the Environment. The pages are sorted by page ID. If a new page is allocated then the freelist tries to retrieve a page that is closely AFTER the current page.
 If the freelist is empty then it allocates new pages; in this case always allocate more than one page (unless the Environment is optimized for size).
@@ -50,23 +50,19 @@ Try to optimize everything to get atomic operations and to avoid logging. Also, 
 
 This will also require a migration path. And since we have to change the fileformat, we also can prepare everything for the "Preallocated file space" and for the "Btree rewrite". The migration path requires an export-tool and an import-tool. The export tool is linked statically.
 
+### ~~Improve performance of cache flushes~~ (cancelled, no performance gain)
+When purging Caches: first collect all page candidates in a separate list (up to 20), and remove them from the cache. Then sort this list by page-id, then flush the pages with writev.
+
+### Improve Monitoring
+Track usage statistics, mainly for regression tests and performance analysis.
+
+### Refactor unittests
+Get rid of the inhouse unittest framework; use Catch
+
+## 2.1.2
 
 ### Improve client/server performance
 The client/server performance is currently 10 times slower than local access. Investigate why, and try to come up with a fix (without rewriting the whole thing).
-
-### Reduce file size
-If a lot of pages are moved to the freelist then the filesize can be reduced.
-
-### Improve Caching performance
-This needs a good benchmark - insert random keys up to 20 GB.
-
-### Improve performance of cache flushes
-When purging Caches: first collect all page candidates in a separate list (up to 20), and remove them from the cache. Then sort this list by page-id, then flush the pages with writev.
-
-### Give cache priority to index pages
-Introduce a new cache size "CACHE_USE_AS_MUCH_AS_YOU_WANT". This keeps all index pages in RAM, and some of the blob pages too.
-
-***
 
 ### AES encryption
 Fix the problems of the previous implementation: 
@@ -81,11 +77,17 @@ Use the AES implementation from OpenSSL because it includes hardware acceleratio
 
 Only for C/C++, not for Java/.NET.
 
+### Reduce file size
+If a lot of pages are moved to the freelist then the filesize can be reduced.
+
 ### Preallocate file space
 When creating a file, add a new PARAM option which allows to preallocate index storage for N keys. These pages should be aligned in a way that is optimized for VM (unless this adds lots of complexity). The whole index should be prepared on disk:
   # file is truncated to the new size
   # file is mmapped
   # all reserved index pages are moved to the freelist and reserved for this specific database index 
+  # make sure that the "Reduce file size" feature does not undo those changes
+
+***
 
 ### Transactions
 Use an arena allocator for all the allocations related to a single Transaction. 
