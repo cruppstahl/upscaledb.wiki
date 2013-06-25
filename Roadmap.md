@@ -169,3 +169,6 @@ Ultimately, 95% of the operations should be parallel: Transactions only modify R
 ### Scans
 
 Scans are read-only operations applying predicates. The trick is that multiple threads can run scans, but in the database engine everything is traversed only once, and the key/value pairs are sent to the scan handlers in parallel. There's a design document with more information.
+
+If the client sends a new scan then a thread (one per CPU) starts scanning the table. When the next scan arrives then this CPU picks up the new scan by delaying the previous one, and then handling both together.
+If the new scan is "too far away" from the others then a new thread starts scanning from the beginning.
