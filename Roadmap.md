@@ -53,10 +53,10 @@ This will also require a migration path. And since we have to change the filefor
 ### ~~Improve performance of cache flushes~~ (cancelled, no performance gain)
 When purging Caches: first collect all page candidates in a separate list (up to 20), and remove them from the cache. Then sort this list by page-id, then flush the pages with writev.
 
-### Improve Monitoring
+### ~~Improve Monitoring~~
 Track usage statistics, mainly for regression tests and performance analysis.
 
-### Refactor unittests
+### ~~Refactor unittests~~
 Get rid of the inhouse unittest framework; use Catch
 
 ## 2.1.2
@@ -69,13 +69,11 @@ Fix the problems of the previous implementation:
   * also include log files
   * also include journal files
   * also include header file
-The database header of an encrypted file requires a new magic (i.e. HEN), and the password is specified when opening/creating the environment (HAM_PARAM_ENCRYPTION_PASSWORD). 
-
-Each 16 byte block is encrypted with KEY ^ offset; if direct I/O is required then the data has to be aligned to 16 byte-offsets. The database header (the first 16 bytes including the magic) are not encrypted.
+The password is specified when opening/creating the environment (HAM_PARAM_ENCRYPTION_PASSWORD). 
 
 Use the AES implementation from OpenSSL because it includes hardware acceleration.
 
-Only for C/C++, not for Java/.NET.
+For now this is only for C/C++, not for Java/.NET.
 
 ### Reduce file size
 If a lot of pages are moved to the freelist then the filesize can be reduced.
