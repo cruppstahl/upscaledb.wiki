@@ -76,24 +76,22 @@ Use the AES implementation from OpenSSL because it includes hardware acceleratio
 For now this is only for C/C++, not for Java/.NET.
 
 ### Reduce file size
-If a lot of pages are moved to the freelist then the filesize can be reduced.
+If a lot of pages are moved to the freelist then the file size can be reduced.
 
 ### Preallocate file space
-When creating a file, add a new PARAM option which allows to preallocate index storage for N keys. These pages should be aligned in a way that is optimized for VM (unless this adds lots of complexity). The whole index should be prepared on disk:
-  # file is truncated to the new size
-  # file is mmapped
-  # all reserved index pages are moved to the freelist and reserved for this specific database index 
-  # make sure that the "Reduce file size" feature does not undo those changes
+When creating a file, add a new PARAM option which allows to preallocate index storage for N keys. These pages should be aligned in a way that is optimized for CPU caches. The key word is "cache oblivious btree", and there are many research papers:
+http://www.cc.gatech.edu/~bader/COURSES/UNM/ece637-Fall2003/papers/BDF00.pdf, http://www.cs.cmu.edu/~jfineman/cobtree.pdf, http://arxiv.org/pdf/1307.5899.pdf.
+
+At creation, the index is pre-allocated and the space required by the index is reserved for index page allocations (and nothing else!). Also, the whole file can be mmapped, instead of using read(2). A distribution function then returns the offset of a page in this reserved space.
 
 ***
-
-### Transactions
-Use an arena allocator for all the allocations related to a single Transaction. 
 
 ### Btree rewrite
 Rewrite the Btree; the ultimate goal is to reduce I/O and improve performance. I/O is reduced by giving users fine-grained control to describe the data, and hamsterdb will select a Btree node format which suits this data. In addition, the BtreeNode will be parameterized through templates, giving an additional performance boost. Also, the changes should concentrate on reducing the I/O when recovery is enabled; i.e. if key and record are < 20 bytes then both could be stored in the leaf. Subsequent updates to the same leaf can then be combined into a single atomic flush to disk.
 
-Each Btree node can be split into multiple buckets. A bucket can contain the following data:
+Another goal is to improve concurrency. For now there's no concurrency, but sooner or later there will be. The node layout should offer ways to efficiently implement concurrency, i.e. by allowing lookups and inserts at the same time. One idea is to lazy-insert (see below) keys, if the node still has capacity. This lazy insertion is at the end of the btree node, and lookup operations can be performed at the same time (the lazy insert operation will increment the atomic node->count variable when it is done). A lock is only required if the page is split, or if the lazily inserted data is re-inserted in the tree. (There is however only one insert at a time, otherwise there can be race conditions.)
+
+Each Btree node can be configured to contain the following data:
   * constant size keys (do not store "size" with each key, uses binary search)
   * variable size keys (stores "size" with each key, uses linear search with help of skip list)
   * record IDs (are stored separately from the keys)
@@ -105,7 +103,6 @@ Each Btree node can be split into multiple buckets. A bucket can contain the fol
 When the Database is created, the user can specify the data type, the record type, the key size, the record size, whether keys or records have fixed sizes etc. This includes data types like UINT8, INT8, UINT16, INT16 etc. For each of these hamsterdb will provide a comparison function and create a BtreeNode based on template parameters with Policies. 
 
 Additional issues:
-
   * The node header contains a magic, a version, an optional checksum and a description of the node format
 
 Extended keys
