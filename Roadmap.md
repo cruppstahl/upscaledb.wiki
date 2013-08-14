@@ -161,6 +161,8 @@ Transaction *objects* are single threaded and therefore always lock exclusively.
 
 I/O operations should be parallel; especially SSDs can support up to 64 parallel IOps (see http://highscalability.com/blog/2012/12/10/switch-your-databases-to-flash-storage-now-or-youre-doing-it.html). Queue dirty pages in the background and write them asynchronously. Also read pages asynchronously by trying to "look ahead". Records can be fetched asynchronously (maybe this requires new APIs).
 
+More information: http://queue.acm.org/detail.cfm?id=2513575
+
 ### Scans
 
 Scans are read-only operations applying predicates. The trick is that multiple threads can run scans, but in the database engine everything is traversed only once, and the key/value pairs are sent to the scan handlers in parallel. Remote predicate functions can be written in Lua. There's a design document with more information.
