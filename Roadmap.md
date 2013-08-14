@@ -140,28 +140,26 @@ Roadmap:
   * add support for fixed length records that can be embedded in the node
   * add row level compression
 
-### Improve leaf pages caching
-Store start/end key of each leaf page in a separate lookup table in order to avoid btree traversals. This could be part of the hinter.
-
-  * one such cache per database
-  * should work for insert/find/erase
-
 ### MySQL support
 Create a MySQL backend for hamsterdb.
 
 ### Database Concurrency
-Remove the global page list and move it from the Environment into the Database. The only shared resource is the cache, the configuration (in the header page), the memory allocator and the device.
+Requirement: a single database access should be wait-free and non-blocking. 
 
-Split the freelist; the list with 100% empty pages is stored per environment, but each Database has its own freelist for blobs. A blob page is never shared between databases.
+First identify all modules and decide whether they must be wait-free, concurrent or not. I.e. mem must be concurrent, device must be concurrent, btree-find must be wait-free, etc. Maybe even split btree-insert into a btree-reorg (for SMOs, merging, splitting - not wait-free) and a wait-free part.
+Then force a clear separation in the implementation of those modules. Avoid calls from wait-free to non-wait-free modules. Keep statistics of the waits (if there are any) for the regression tests and for performance analysis. Try to find analysis tools which can enforce this behavior.
+
+My first idea was that it will be required to modify or split some modules which are currently per-Environment, and that need to be broken down per database. I.e. the global page list could be splitted into per-database lists, the freelist should be splitted etc. But if access to a single database also should be concurrent then there won't be an advantage for doing that. These modules can stay as they are, but should collect statistics about the locks that they keep, and based on those statistics they can be rewritten.
 
 Also, improve the cache; by default do not reduce it to 2 MB but allocate as much cache as required to keep the whole index in RAM. If there are pure index operations then there should be zero I/O required!
 
-The locking is basically a multiple readers/one writer lock per database. However, long scans should lock the Btree while inserts only write-lock the Transaction tree (and read-lock the Btree when checking for an
-existing key).
+The various linked lists that currently exist will become lock-free containers. Look into TBB for such structures and algorithms.
 
-Each Database now has its own lock; this includes the Transaction tree. It's a shared read/write lock. I/O operations should be parallelized; especially SSDs can support up to 64 parallel IOps (see http://highscalability.com/blog/2012/12/10/switch-your-databases-to-flash-storage-now-or-youre-doing-it.html). Queue dirty pages in the background and write them asynchronously. Also read pages asynchronously by trying to "look ahead" (unless they're already mapped into memory).
+Each operation first locks the Environment, usually for reading (only few operations require a write lock, i.e. closing the Environment). Each database also has such a lock. Regular operations (insert, find, erase) only require the shared lock. Closing or erasing that database requires an exclusive lock.
 
-Ultimately, 95% of the operations should be parallel: Transactions only modify RAM (while requiring btree reads), only Transaction flushes are really writing. And then maybe it's sufficient if they lock a subtree (?).
+Transaction *objects* are single threaded and therefore always lock exclusively. But access to the transaction *tree* might be shared. For a start, the whole transaction tree can be viewed as a single module with serialized access. Only if this turns out to be a bottleneck then we have to think about solutions. However, the Transaction module must become wait-free for this, and the btree access has to be split and removed from the Transaction routines.
+
+I/O operations should be parallelized; especially SSDs can support up to 64 parallel IOps (see http://highscalability.com/blog/2012/12/10/switch-your-databases-to-flash-storage-now-or-youre-doing-it.html). Queue dirty pages in the background and write them asynchronously. Also read pages asynchronously by trying to "look ahead". Records can be fetched asynchronously (maybe this requires new APIs).
 
 ### Scans
 
