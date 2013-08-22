@@ -169,3 +169,5 @@ Scans are read-only operations applying predicates. The trick is that multiple t
 
 If the client sends a new scan then a thread (one per CPU) starts scanning the table. When the next scan arrives then this CPU picks up the new scan by delaying the previous one, and then handling both together.
 If the new scan is "too far away" from the others then a new thread starts scanning from the beginning. Each scan could have a "priority" setting which decides who has to wait and who can run.
+
+http://vldb.org/pvldb/vol5/p526_georgiosgiannikis_vldb2012.pdf
