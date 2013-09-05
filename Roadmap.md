@@ -61,10 +61,10 @@ Get rid of the inhouse unittest framework; use Catch
 
 ## 2.1.2
 
-### Improve client/server performance
+### ~~Improve client/server performance~~
 The client/server performance is currently 10 times slower than local access. Investigate why, and try to come up with a fix (without rewriting the whole thing).
 
-### AES encryption
+### ~~AES encryption~~
 Fix the problems of the previous implementation: 
   * also include log files
   * also include journal files
@@ -75,16 +75,16 @@ Use the AES implementation from OpenSSL because it includes hardware acceleratio
 
 For now this is only for C/C++, not for Java/.NET.
 
-### Reduce file size
+### ~~Reduce file size~~
 If a lot of pages are moved to the freelist then the file size can be reduced.
+
+***
 
 ### Preallocate file space
 When creating a file, add a new PARAM option which allows to preallocate index storage for N keys. These pages should be aligned in a way that is optimized for CPU caches. The key word is "cache oblivious btree", and there are many research papers:
 http://www.cc.gatech.edu/~bader/COURSES/UNM/ece637-Fall2003/papers/BDF00.pdf, http://www.cs.cmu.edu/~jfineman/cobtree.pdf, http://arxiv.org/pdf/1307.5899.pdf.
 
 At creation, the index is pre-allocated and the space required by the index is reserved for index page allocations (and nothing else!). Also, the whole file can be mmapped, instead of using read(2). A distribution function then returns the offset of a page in this reserved space.
-
-***
 
 ### Btree rewrite
 Rewrite the Btree; the ultimate goal is to reduce I/O and improve performance. I/O is reduced by giving users fine-grained control to describe the data, and hamsterdb will select a Btree node format which suits this data. In addition, the BtreeNode will be parameterized through templates, giving an additional performance boost. Also, the changes should concentrate on reducing the I/O when recovery is enabled; i.e. if key and record are < 20 bytes then both could be stored in the leaf. Subsequent updates to the same leaf can then be combined into a single atomic flush to disk.
