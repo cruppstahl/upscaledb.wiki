@@ -6,25 +6,21 @@ The hamsterdb server can be embedded into applications. It runs in separate thre
 
 h2. Prerequisites
 
-hamsterdb uses libcurl to send http requests and Google protocol buffers for the protocol. Both libraries (and the google protocol compiler) have to be installed on your system. To simplify the compilation on Windows, a separate package with precompiled dependencies is provided on hamsterdb.com.
+hamsterdb uses regular TCP sockets to send network requests and Google protocol buffers for the protocol. The protocol buffer library and the google protocol compiler have to be installed on your system. To simplify the compilation on Windows, a separate package with precompiled dependencies is provided on hamsterdb.com.
+
+To compile the Unix server, you also require libuv ("http://github.com/joyent/libuv":http://github.com/joyent/libuv).
 
 On Linux/Unix the libraries have to be installed manually, and __./configure__ will disable the remote functionality if the libraries can not be found.
-
-Many linux distributions offer precompiled packages for libcurl and google protocol buffers; i.e. on Ubuntu, the packages are called __protobuf-compiler__, __libprotobuf-dev__ and __libcurl-dev__.
-
-To install those libraries from source, please download them from here:
-    "http://code.google.com/p/protobuf":http://code.google.com/p/protobuf
-    "http://curl.haxx.se/libcurl":http://curl.haxx.se/libcurl
 
 h2. Accessing Remote Databases from your application
 
 To access a remote server from your application, just specify a URL instead of a filename. 
 
-@ham_status_t st=ham_env_create(&env, "http://localhost:8080/customers", 0, 0, 0);@
+@ham_status_t st=ham_env_create(&env, "ham://localhost:8080/customers", 0, 0, 0);@
 
 Alternatively, you can use:
 
-@ham_status_t st=ham_env_open(env, "http://localhost:8080/customers", 0, 0);@
+@ham_status_t st=ham_env_open(env, "ham://localhost:8080/customers", 0, 0);@
 
 In case of remote Databases/Environments, it does not matter if you use @ham_env_create@ or @ham_env_open@. In each case the client will only **connect** to the remote Database (or Environment). The Database (Environment) will not really be opened or created - it was already opened or created by the server. The creating/opening on client side is just use to connect to the server and acquire internal communication handles. 
 
@@ -36,7 +32,7 @@ h2. Embedding a server into your application
 
 hamsterdb's network server is a library which has no more than a few functions. You can use it to embed the server into your application or to write your own standalone server. hamsterdb comes with its own standalone server. It is described in the following chapters. 
 
-The sample __samples/server1.c__ creates a full server application which serves an Environment with several Databases. It's the server side equivalent to __samples/client1.c__.
+The sample __samples/server1.c__ creates a full server application which serves an Environment with several Databases.
 
 h2. The hamzilla daemon/server
 
@@ -67,6 +63,6 @@ When compiling on Unix, hamzilla can run either as a user process or as a backgr
 
 h3. hamzilla configuration files
 
-hamzilla configuration files are JSON files. An example is in __tools/hamzilla.config__. It describes global parameters like port or paths for http access logs. And it describes all Environments that are served by hamzilla. You can specify an arbitrary number of Environments, each with its own http path. This path is then used when connecting to the server (http://servername:port/path). 
+hamzilla configuration files are JSON files. An example is in __tools/hamzilla.config__. It describes global parameters like port or paths for http access logs. And it describes all Environments that are served by hamzilla. You can specify an arbitrary number of Environments, each with its own http path. This path is then used when connecting to the server (ham://servername:port/path). 
 
 In addition, you can specify all databases in each Environment, and whether the Environment should be created if it does not yet exist. In this case also all Databases in this Environment will be created.
