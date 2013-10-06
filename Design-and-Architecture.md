@@ -2,7 +2,7 @@ An overview about hamsterdb's architecture and design.
 
 hamsterdb is a transactional key-value store. While many other databases still use algorithms from the 1970s, hamsterdb uses new methods which are fit for modern hardware. This document describes the design of and the ideas behind these methods.
 
-Transactions
+## Transactions
 
 hamsterdb is an embedded database engine supporting multiple databases in a single container; this container is called an "Environment" in hamsterdb's terminology. Each database consists of a B+Tree. If Transactions are enabled, an additional "Transaction tree" ("TTree") is generated. This TTree is stored in RAM and contains the transactional modifications and updates. Whenever a Transaction is committed, its updates are merged with the persistent B+Tree. The B+Tree acts like an "Atomic Record Store" ("ARS"). While its implementation is not (yet) purely atomic, with the help of a Write Ahead Log ("WAL") it exposes the same behavior as a regular ARS.
 
@@ -18,7 +18,7 @@ Since the RAM structures are volatile, the Transactions are logged in a Journal 
 
 This design really simplifies the implementation of the B+Tree, which only stores committed items. It does not require complex logic to serialize Transactions, for MVCC etc.
 
-B+Tree implementation
+## B+Tree implementation
 
 The hamsterdb B+Tree's layout depends on the configuration specified by the user. The user can specify a simple schema for each Database key, i.e. for "Strings" or "64bit integers". Internally, the B+Tree memory layout is implemented by C++ templates and will look very different for fixed-length keys vs. variable-length keys, for databases with duplicates vs. databases without duplicates etc. 
 
@@ -26,13 +26,13 @@ The B+Tree nodes use a "PAX"-like storage where keys and records (or record IDs)
 
 Records can be stored directly in the leaf node, or (if they're too big) in a separate blob. Internal B+Tree nodes have a different layout than the leaf nodes, since they never store records but only page IDs.
 
-An outlook - The near future
+## An outlook - The near future
 
 Right now most of the work is going into the B+Tree PAX layout implementation and the column store compression. For strings, prefix compression will be supported. All data types (including strings) can be compressed as dictionaries, where each dictionary is stored in the B+Tree node. Other compression algorithms (like heavy-weight compression, i.e. zlib, snappy etc) might also be implemented.
 
 Since modifying compressed data in-place can be an expensive operation, updates are first stored as "delta updates", and then compressed "lazily" whenever required. This might sound useless since each delta update sooner or later has to be compressed and merged anyway - and what's the difference between doing it right now and doing it later? But there are several advantages to those delta updates: first, large delta batches benefit from hot CPU instruction and data caches, and exploiting these caches can give a significant performance boost. Second, the delta updates (not the merge process) are very fast, and this performance is required in a concurrent setup where many threads insert key/record pairs simultaneously. Which brings us to...
 
-An outlook - Shortly after the near future
+## An outlook - Shortly after the near future
 
 Looking into the crystal ball, we see a transformation from the pseudo-ARS into a full ARS where every B+Tree operation is atomic. One way to achieve this could be to store the whole database and all additional metadata (i.e. the journal) in a log structured storage (LSS) which is a regular file that is always appended - perfect for hard disks because it avoids expensive seek operations. Database indices, the record store, the transaction journal and everything else could be organized in logical data streams. A garbage collection process could make sure that there's no wasted space.
 
