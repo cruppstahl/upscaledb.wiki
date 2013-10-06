@@ -145,6 +145,6 @@ Use 64bit numeric keys and 8 byte records with an ascending distribution (this i
 
     ham_bench --key=uint64 --recsize=8 --distribution=ascending
 
-Bulk load the data, group 10 inserts into a single transactions; enables duplicate keys:
+Bulk load the data, groups 10 inserts into a single transaction; enables duplicate keys:
 
     ham_bench --use-transactions=10 --duplicate=last
