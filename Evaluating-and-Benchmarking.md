@@ -45,19 +45,56 @@ Try running `./ham_bench --help` to get a full overview about the various option
 
 hamsterdb 2.2.x supports basic schema information, and ham_bench exposes these parameters. The following options describe the key data:
 
-|option|value|description|
-|--key|binary|binary data (this is the default)|
-||uint8|unsigned integer, 8 bits (1 byte)|
-||uint16|unsigned integer, 16 bits (2 byte)|
-||uint32|unsigned integer, 32 bits (4 byte)|
-||uint64|unsigned integer, 64 bits (8 byte)|
+    --key=binary                       binary data (this is the default)
+    --key=custom                       binary data, but uses a user-supplied callback function to compare keys
+    --key=uint8                        unsigned integer, 8 bits (1 byte)
+    --key=uint16                       unsigned integer, 16 bits (2 byte)
+    --key=uint32                       unsigned integer, 32 bits (4 byte)
+    --key=uint64                       unsigned integer, 64 bits (8 byte)
+
+For `custom` and `binary` key data, you can specify the additional key size with the `--keysize` parameter.
+
+Finally, you can even distinguish between the logical key size (`--keysize`) and the key size in the B+Tree node (`--btree-keysize`). If the keys do not fit into the B+Tree key, an overflow area is allocated and additional I/O is required to look up or insert keys.
 
 ### Data distribution
 
-The ham_bench tool supports several data patterns - random data, ascending or descending data.
+The ham_bench tool supports several data patterns - random data, ascending or descending data. The default data distribution is "random". 
+
+    --distribution=random              random data is generated (the default)
+    --distribution=ascending           the data is ascending; will wrap when it overflows
+    --distribution=descending          the data is descending; will wrap when it underflows
 
 ### Data access patterns
 
+Applications have different patterns when accessing data; some mostly write data, but never delete any. Others insert some data but often look up keys or run full table scans. Others even might have different stages where they bulk load, and then look up or scan exclusively. 
+
+By default, hamsterdb only inserts data. Here are the options to control this behavior:
+
+    --erase-pct=<n>                    <n> % of all operations are deletes/erase operations
+    --find-pct=<n>                     <n> % of all operations are lookup operations
+    --table-scan-pct=<n>               <n> % of all operations are full table scans
+
+If you want to simulate separate application runs with a bulk load phase and a lookup phase, then first generate the file by running `ham_bench`, then run it again and specify `--reopen`:
+
+    ./ham_bench # generates the file by bulk loading it
+    ./ham_bench --find-pct=50 --erase-pct=10 --reopen  # opens the generated file; 50% of all operations are lookups, 10% are deletes, the remaining 40% are additional inserts
+
+### Limiting the test data
+
+
+
+### Additional configuration settings
+    - duplicates
+    - overwrites
+    - transactions
+    - inmemorydb
+    - recovery
+
 ### APIs
+    - regular API
+    - cursors
+    - remote
 
 ### Metrics
+
+### Examples
