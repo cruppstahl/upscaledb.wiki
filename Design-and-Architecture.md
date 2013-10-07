@@ -38,4 +38,4 @@ Looking into the crystal ball, we see a transformation from the pseudo-ARS into 
 
 A full ARS is one of several prerequisites for a highly concurrent latch-free B+Tree implementation. Another prerequisite is to turn away from using physical file addresses as Page IDs and use virtual Page IDs instead; this also allows pages with variable sizes (something which is currently not possible), and allows getting rid of the freelist implementation (which is a bitmap and cannot be implemented atomically and latch-free).
 
-The roadmap draft is permanently updated and not written in stone. Comments and feature requests are always welcome!
+The [[Roadmap]] draft is permanently updated and not written in stone. Comments and feature requests are always welcome!
