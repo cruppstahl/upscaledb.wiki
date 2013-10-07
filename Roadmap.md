@@ -146,22 +146,7 @@ Create a MySQL backend for hamsterdb.
 ### Database Concurrency
 Requirement: a single database access should be wait-free and non-blocking. 
 
-First identify all modules and decide whether they must be wait-free, concurrent or not. I.e. mem must be concurrent, device must be concurrent, btree-find must be wait-free, etc. Maybe even split btree-insert into a btree-reorg (for SMOs, merging, splitting - not wait-free) and a wait-free part.
-Then force a clear separation in the implementation of those modules. Avoid calls from wait-free to non-wait-free modules. Keep statistics of the waits (if there are any) for the regression tests and for performance analysis. Try to find analysis tools which can enforce this behaviour.
-
-My first idea was that it will be required to modify or split some modules which are currently per-Environment, and that need to be broken down per database. I.e. the global page list could be split into per-database lists, the freelist should be split etc. But if access to a single database also should be concurrent then there won't be an advantage for doing that. These modules can stay as they are, but should collect statistics about the locks that they keep, and based on those statistics they can be rewritten.
-
-Also, improve the cache; by default do not reduce it to 2 MB but allocate as much cache as required to keep the whole index in RAM. If there are pure index operations then there should be zero I/O required!
-
-The various linked lists that currently exist will become lock-free containers. Look into TBB for such structures and algorithms.
-
-Each operation first locks the Environment, usually for reading (only few operations require a write lock, i.e. closing the Environment). Each database also has such a lock. Regular operations (insert, find, erase) only require the shared lock. Closing or erasing that database requires an exclusive lock.
-
-Transaction *objects* are single threaded and therefore always lock exclusively. But access to the transaction *tree* might be shared. For a start, the whole transaction tree can be viewed as a single module with serialized access. Only if this turns out to be a bottleneck then we have to think about solutions. However, the Transaction module must become wait-free for this, and the btree access has to be split and removed from the Transaction routines.
-
-I/O operations should be parallel; especially SSDs can support up to 64 parallel IOps (see http://highscalability.com/blog/2012/12/10/switch-your-databases-to-flash-storage-now-or-youre-doing-it.html). Queue dirty pages in the background and write them asynchronously. Also read pages asynchronously by trying to "look ahead". Records can be fetched asynchronously (maybe this requires new APIs).
-
-More information: http://queue.acm.org/detail.cfm?id=2513575
+This requirement is covered in a separate design document: [[Concurrency design]].
 
 ### Scans
 
