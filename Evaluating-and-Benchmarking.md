@@ -1,4 +1,4 @@
-hamsterdb comes with a handy tool "ham_bench" which is used for benchmarking and testing a myriad of configurations and data patterns. If you wonder which database configuration is the fastest for you then just fire up ham_bench, describe your data and your operations through a few command line parameters, and look at the results (or the generated image files).
+hamsterdb comes with a handy tool "ham_bench" which is used for benchmarking and testing a myriad of configurations and data patterns. If you wonder which database configuration is the fastest for you then simply fire up `ham_bench`, describe your data and your operations through a few command line parameters and look at the results (or the generated image files).
 
 hamsterdb's performance depends on its configuration, the different APIs that you use, whether your application mainly concentrates on reading or writing (or deleting) data, and what kind of data you store. This document describes the various options that you can use to run the tests.
 
