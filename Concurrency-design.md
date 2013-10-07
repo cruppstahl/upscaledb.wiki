@@ -4,11 +4,13 @@ This is not yet a design, rather a sketch book for ideas.
 
 1. LSS: file format stores logical "streams" for logging, journal,
     indices, records, page mapping
+    * at startup, journal and page manager streams are re-applied; everything else is loaded on demand
     * buffers the data (i.e. 1 mb), flushes/fsyncs after a commit
         or a manual flush
     * Rewrite recovery process by re-creating/-applying the streams
 1. PageManager: use virtual/elastic pages, map page IDs to offsets
     * unused pages are stored in mapping
+    * grow b+tree pages instead of splitting them
 1. BlobManager: increase size of blob pages
     * store freelist in page
     * use delta updates?
@@ -17,7 +19,9 @@ This is not yet a design, rather a sketch book for ideas.
     configuration)
 1. transform btree to a "true" ARS without the WAL
     * SMOs must be atomic
-    * Cursors must continue to work
+    * split is performed offline, then atomically updated in the page mapping
+    * same for merges (get rid of shifts)
+    * Cursors must continue to work if their page is replaced or SMO'ed
 1. TTree access must become atomic
     * improve separation of TTree and Btree
 1. introduce delta updates
