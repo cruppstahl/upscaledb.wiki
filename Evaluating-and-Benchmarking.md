@@ -15,10 +15,6 @@ Unix and Windows users find `ham_bench` in the `tools/ham_bench` directory; the 
 
     See file COPYING.GPL2 and COPYING.GPL3 for License information.
 
-    	!!!!!!!! DEBUG BUILD
-	Debug builds contain many integrity checks and are extremely
-	slow. Please do not use for benchmarking!
-
     Configuration: --seed=1381063435 --keysize=16 --recsize=1024 --distribution=random 
 
     0%   10   20   30   40   50   60   70   80   90   100%
@@ -26,14 +22,13 @@ Unix and Windows users find `ham_bench` in the `tools/ham_bench` directory; the 
     ***************************************************
 
     [OK] 
-	total elapsed time (sec)                 251.953173
-	hamsterdb elapsed time (sec)             239.313809
+	total elapsed time (sec)                 11.239185
+	hamsterdb elapsed time (sec)             9.453202
 	hamsterdb total_#ops                     1000001
-	hamsterdb insert_#ops                    999999 (4178.609683/sec)
-	hamsterdb insert_throughput              3761807.625369/sec
-	hamsterdb insert_latency (min, avg, max) 0.000004, 0.000239, 3.888027
-	hamsterdb filesize                       1016446976
-
+	hamsterdb insert_#ops                    999999 (105784.155906/sec)
+	hamsterdb insert_throughput              95224190.254546/sec
+	hamsterdb insert_latency (min, avg, max) 0.000000, 0.000009, 0.255820
+	hamsterdb filesize                       1016430592
 
 Depending on your input, the data is created with a Random Number Generator (RNG). To get reproducible results you need to specify a "seed" value for the RNG. If you do not specify a seed then hamsterdb picks one for you and prints it to stdout (see above). If you tune the options then just specify this seed and hamsterdb will use the identical data as in the previous run.
 
