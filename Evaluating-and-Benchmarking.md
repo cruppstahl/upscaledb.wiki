@@ -143,3 +143,5 @@ Use 64bit numeric keys and 8 byte records with an ascending distribution (this i
 Bulk load the data, groups 10 inserts into a single transaction; enables duplicate keys:
 
     ham_bench --use-transactions=10 --duplicate=last
+
+`ham_bench` is also used for regression testing; if you're curious about the whole hamsterdb test suite then have a look: [[Testing]].
