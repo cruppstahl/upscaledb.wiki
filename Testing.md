@@ -1,4 +1,4 @@
-hamsterdb comes with an extensive test suite. Apart from about 1800 unittests there is an unlimited number of acceptance tests, of which about 45000 tests are run before each release. These tests use `ham_bench` in a special "testing-mode". `ham_bench` basics are described in [[Evaluating and Benchmarking]].
+hamsterdb comes with an extensive test suite. Apart from about 1800 unittests there is an unlimited number of acceptance tests, of which close to 45000 tests are run before each release. These tests use `ham_bench` in a special "testing-mode". `ham_bench` basics are described in [[Evaluating and Benchmarking]].
 
 ### The ham_bench testing mode
 
