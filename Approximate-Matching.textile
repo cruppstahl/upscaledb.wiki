@@ -2,7 +2,7 @@ h2. Approximate Matching
 
 Starting with version 1.1.0, hamsterdb offers a functionality called "Approximate Matching". It allows you to look up values even if you do not know their key!
 
-Imagine an embedded system with a sensor attached. In irregular intervals, the sensor returns a value which will then be stored in the database. Sometimes it returns a value every second, in other moments it returns just one value per minute.
+Imagine an embedded system with a sensor attached. At irregular intervals, the sensor returns a value which will then be stored in the database. Sometimes it returns a value every second, at other times it returns just one value per minute.
 
 hamsterdb is storing those values and uses the current timestamp as a key.
 
