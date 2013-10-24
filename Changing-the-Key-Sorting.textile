@@ -1,10 +1,6 @@
-h1. Changing the Default Key Sorting
+If you did not specify a key type (with @HAM_PARAM_KEY_TYPE@ in @ham_env_create_db@) or you specified the default @HAM_TYPE_BINARY@ type, then hamsterdb treats your keys as byte arrays and sorts them in ascending order with the standard __memcmp(2)__ function of the C/C++ runtime library. 
 
-hamsterdb treats keys and records as byte arrays; it does not associate a "schema" with the keys, i.e. it does not know whether your keys are strings, integer values or complex structures.
-
-When you insert keys and records to the Database, all keys are automatically sorted. The default sort function is based on @memcmp(2)@ and sorts the keys' byte arrays in a ascending order, starting with the "smallest" value.
-
-If such a sort order is not feasible for your data, you can overwrite the sort function. You have to write a callback function and register this function with @ham_db_set_compare_func@. Keep in mind that you have to do this whenever you create and open a Database, since the comparison function is not stored in the Database itself. Registering your comparison function has to take place immediately after you created or opened the Database, and before you search, insert or erase keys!
+If such a sort order is not feasible for your data, you can overwrite the sort function. You have to select the key type @HAM_TYPE_CUSTOM@, write a callback function and register this function with @ham_db_set_compare_func@. Keep in mind that you have to do this whenever you create and open a Database, since the comparison function is not stored in the Database itself. Registering your comparison function has to take place immediately after you created or opened the Database, and before you search, insert or erase keys!
 
 pre. typedef int (*ham_compare_func_t)(ham_db_t *db,
                 const ham_u8_t *lhs, ham_size_t *lhs_length,
@@ -23,44 +19,28 @@ static int
 my_int_compare(ham_db_t *db, ham_u8_t *lhs, ham_size_t lhs_size,
                ham_u8_t *rhs, ham_size_t rhs_size)
 {
-    int nlhs=*(int *)lhs;
-    int nrhs=*(int *)rhs;
-    if (nlhs<nrhs) return -1;
-    if (nrhs>nlhs) return +1;
+    int nlhs = *(int *)lhs;
+    int nrhs = *(int *)rhs;
+    if (nlhs < nrhs) return -1;
+    if (nrhs > nlhs) return +1;
     return 0;
 }
 .
-int 
-main(int argc, char **argv)
+int main(int argc, char **argv)
 {
     ham_status_t st;
     ham_db_t *db;
+    ham_parameter_t params[] = {
+        {HAM_PARAM_KEY_TYPE, HAM_TYPE_CUSTOM},
+        {0, 0}
+    };
     //
     // ... create or open the Environment and the Database
+    // don't forget to call ham_env_create_db with the parameter list as created above!
     //
-    if ((st=ham_db_set_compare_func(db, my_int_compare))!=HAM_SUCCESS) {
+    if ((st = ham_db_set_compare_func(db, my_int_compare)) != HAM_SUCCESS) {
         printf("ham_set_compare_func failed: %d (%s)\n", st, ham_strerror(st));
         exit(-1);
     }
     // ...
 }
-
-h2. The Prefix Comparison Function
-
-If the comparison function is overwritten, it might be necessary to also change the prefix comparison function.
-
-hamsterdb stores keys in a B+Tree structure. This structure can only manage keys with a limited, constant length. If your key extends this length, it is called a "extended key". Such keys are then split - the prefix part is stored in the B+Tree index, the remainder is stored in an overflow area.
-
-The size of the prefix in the B+Tree is 21 bytes by default, but can be overwritten with the parameter @HAM_PARAM_KEYSIZE@ in @ham_env_create_db@.
-
-When hamsterdb compares two extended keys, it will first try to compare the prefixes only, because then it can avoid loading the overflow area and thus save performance. This prefix comparison can be overwritten with a custom compare function. Installing a prefix comparison function thus makes only sense if many of your keys are larger than the key size of the Database, and only if the prefixes hold enough information to really decide about the sort order of your keys. 
-
-The prefix comparison function is always called if one (or both) keys are extended keys, but are loaded only partially.
-
-The default prefix comparison function is based on @memcmp(2)@. To disable the prefix comparison, call @ham_db_set_prefix_compare_func@ and set the function pointer to __NULL__:
-
-@ham_db_set_prefix_compare_func(db, NULL);@
-
-You can use this function to specify your own prefix comparison. For details, please refer to the API documentation of @ham_db_set_prefix_compare_func@ in __include/ham/types.h__.
-
-"API reference of ham_db_set_prefix_compare_func":http://hamsterdb.com/public/scripts/html_www/group__ham__database.html#ga6d2b05b0c8581a75ae2d45b52b2f04d2
