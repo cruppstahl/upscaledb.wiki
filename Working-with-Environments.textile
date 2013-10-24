@@ -1,5 +1,3 @@
-h1. Working with Environments
-
 An Environment is a collection of multiple Databases. An Environment is the "root entity" of hamsterdb. You need to create or open an Environment to start working with Databases.
  
 An Environment can either be file-based or in-memory based (but not both at the same time).
