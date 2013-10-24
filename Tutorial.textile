@@ -35,7 +35,6 @@ h2. Table of Contents
 ** Creating a Record Number Database 
 * Opening a Database [[Opening a Database]]
 * Changing the Default Key Sorting [[Changing the Key Sorting]]
-** The Prefix Comparison Function 
 * Inserting Database Items [[Inserting Database Items]]
 * Deleting Database Items [[Deleting Database Items]]
 * Looking up Database Items [[Looking up Database Items]]
