@@ -1,6 +1,6 @@
-This document describes ways to tune hamsterdb for higher performance. It is not complete and will be extended over time. Every application is different, and therefore it is difficult to give general rules for optimizations. If you want to squeeze out the last few percents of performance, it is absolutely necessary to write a benchmark which mimicks the behaviour of your application and allows you to test the various hamsterdb settings.
+This document describes ways to tune hamsterdb for higher performance. It is not complete and will be extended over time. Every application is different, and therefore it is difficult to give general rules for optimizations. If you want to squeeze out the last few percents of performance, it is absolutely necessary to write a benchmark which mimicks the behaviour of your application and allows you to test the various hamsterdb settings. Or use @ham_bench@, a tool which was exactly created for this purpose (see [[Evaluating and Benchmarking]]).
 
-h3. Cachesize
+h3. Cache size
 
 Try to come up with a cache size that is big enough that the working set of the index fits into the cache. Again, it is helpful if you create a benchmark application to figure out which size is the best for you.
 
@@ -12,13 +12,21 @@ h3. Extended keys
 
 Avoid extended keys; in worst case, they require a disk access to load the "overflow" part of the key. Try to keep the keys as small as possible.
 
-h3. Keysize
+h3. Key size
 
 Keep keys as small as possible. The more keys fit into a database page, the less I/O is required. You can set the keysize with `HAM_PARAM_KEYSIZE` when creating a new Database.
 
+h3. Key type
+
+Better than specifying a key size is to specify the actual key type - use @HAM_PARAM_KEY_TYPE@ in @ham_env_create_db@. These key types allow a more dense btree layout, saving I/O and optimizing for CPU caches. Also, the compare function is inline and does not require a callback function, further improving performance.
+
+h3. Record size
+
+If all your keys have the same record size then also specify @HAM_PARAM_RECORD_SIZE@ when calling @ham_env_create_db@. Small records are packed into the Btree leafs and do not require allocation of external blob space, further increasing performance.
+
 h3. Pagesize
 
-The default pagesize is always a good start. However, if your keys are larger, you might want to increase the page size. Otherwise pages have to be split too often. Again it helps if you write a benchmark.
+The default pagesize is always a good start. However, if your keys are larger, you might want to increase the page size. Otherwise pages have to be split too often. Again it helps if you write a benchmark or use @ham_bench@.
 
 h3. Transactions (version 2.x)
 
