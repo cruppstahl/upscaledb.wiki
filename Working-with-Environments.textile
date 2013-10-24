@@ -100,6 +100,21 @@ if (st!=HAM_SUCCESS) {
 
 You can now use the Database handle as you normally do, i.e. for Cursor operations or inserting/erasing values etc. To close the Database, use @ham_db_close@.
 
+h4. Creating a Record Number Database
+
+Record Number Databases automatically assign keys in ascending order to newly inserted Database items. This can be compared to the "auto-increment" column in an SQL database. The first item to be inserted gets the key "1", the second gets "2", the third "3" etc.
+
+These keys are automatically assigned by hamsterdb. Therefore, when inserting items to a Record Number Database, @ham_db_insert@ and @ham_cursor_insert@ expect either "empty" keys (with size 0 and data pointing to __NULL__), or a user-allocated 8-byte key. The file __samples/db4.c__ demonstrates the use of Record Number Databases.
+
+To create a Record Number Database, call @ham_env_create_db@ with the flag @HAM_RECORD_NUMBER@.
+
+Here is a small snippet showing how to create a Record Number Database:
+
+pre. if ((st=ham_env_create_db(env, &db, 1, HAM_RECORD_NUMBER, 0))!=HAM_SUCCESS) {
+    printf("ham_env_create_db failed: %d (%s)\n", st, ham_strerror(st));
+    exit(-1);
+}
+
 h2. Opening a Database in an Environment
 
 To open an existing Database in an Environment, you need a valid Environment handle. Then call @ham_env_open_db@ with this handle.
