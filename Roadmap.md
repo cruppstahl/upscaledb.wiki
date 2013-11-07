@@ -80,43 +80,30 @@ If a lot of pages are moved to the freelist then the file size can be reduced.
 
 ***
 
-### Preallocate file space
-When creating a file, add a new PARAM option which allows to preallocate index storage for N keys. These pages should be aligned in a way that is optimized for CPU caches. The key word is "cache oblivious btree", and there are many research papers:
-http://www.cc.gatech.edu/~bader/COURSES/UNM/ece637-Fall2003/papers/BDF00.pdf, http://www.cs.cmu.edu/~jfineman/cobtree.pdf, http://arxiv.org/pdf/1307.5899.pdf.
-
-At creation, the index is pre-allocated and the space required by the index is reserved for index page allocations (and nothing else!). Also, the whole file can be mmapped, instead of using read(2). A distribution function then returns the offset of a page in this reserved space.
-
 ### Btree rewrite
 Rewrite the Btree; the ultimate goal is to reduce I/O and improve performance. I/O is reduced by giving users fine-grained control to describe the data, and hamsterdb will select a Btree node format which suits this data. In addition, the BtreeNode will be parameterized through templates, giving an additional performance boost. Also, the changes should concentrate on reducing the I/O when recovery is enabled; i.e. if key and record are < 20 bytes then both could be stored in the leaf. Subsequent updates to the same leaf can then be combined into a single atomic flush to disk.
 
-Another goal is to improve concurrency. For now there's no concurrency, but sooner or later there will be. The node layout should offer ways to efficiently implement concurrency, i.e. by allowing lookups and inserts at the same time. One idea is to lazy-insert (see below) keys, if the node still has capacity. This lazy insertion is at the end of the btree node, and lookup operations can be performed at the same time (the lazy insert operation will increment the atomic node->count variable when it is done). A lock is only required if the page is split, or if the lazily inserted data is re-inserted in the tree. (There is however only one insert at a time, otherwise there can be race conditions.)
-
 Each Btree node can be configured to contain the following data:
-  * constant size keys (do not store "size" with each key, uses binary search)
-  * variable size keys (stores "size" with each key, uses linear search with help of skip list)
+  * constant size keys (do not store "size" with each key, uses binary search, PAX-style storage)
+  * variable size keys (stores "size" with each key)
   * record IDs (are stored separately from the keys)
   * inline records (can be stored in BTree leaf if page size is large enough)
   * extended keys are no longer required because variable size keys are stored in the page node
   * rewrite duplicate keys - WITHOUT a duplicate table!
-  * "lazy inserts": keys are appended to the page and only inserted when a lookup is made
 
 When the Database is created, the user can specify the data type, the record type, the key size, the record size, whether keys or records have fixed sizes etc. This includes data types like UINT8, INT8, UINT16, INT16 etc. For each of these hamsterdb will provide a comparison function and create a BtreeNode based on template parameters with Policies. 
 
-Additional issues:
-  * The node header contains a magic, a version, an optional checksum and a description of the node format
-
 Extended keys
-  * disallow extended keys if they're > 10% of the pagesize; do NOT move them into an external bucket or blob
-  * just store the key in the node
-  * if a node contains extended keys: fall back to linear search (with help of a skip list)
-  *  remove the prefix key compares, and the compare function no longer needs to check against errors
+  * move full key to a blob if it exceeds a threshold
+  * otherwise keys are stored in the node in full size
+  * a small index table at the beginning of the node points to the actual key data
+  * remove the prefix key compares, and the compare function no longer needs to check against errors
 
 Duplicate keys
   * the duplicates are stored as flags, key, counter followed by a number of record IDs
   * what if the node overflows? move to a new node, allocate a new key (with an incremented counter)??
     -> how are others solving that problem? do they return an error?
   * use a variable-length encoding for the counter
-  * if a node contains duplicates: fall back to linear search (with help of a skip list)
 
 Compression
   * default: each key size is the same
@@ -129,24 +116,31 @@ Things to look into:
   * need an incremented approach
   * need an upgrade path (already solved via ham_export/ham_import)
   * relax btree rules, i.e. avoid frequent merges/splits
-  * support TTL/time series???
 
 Roadmap:
-  * rewrite the existing functionality with a template class
-  * add support for fixed length keys (INT8, UINT8, INT16, UINT16, INT32, UINT32, FLOAT, DOUBLE, STRING[], BLOB[])
-  * add support for variable length keys (STRING, BLOB) with linear search, skip list
-  * remove extended key handling
-  * rewrite duplicate key support
-  * add support for fixed length records that can be embedded in the node
+  * ~~rewrite the existing functionality with a template class~~
+  * ~~add support for fixed length keys (INT8, UINT8, INT16, UINT16, INT32, UINT32, FLOAT, DOUBLE, BLOB)~~ (released in 2.1.3)
+  * add support for variable length keys (BLOB) (2.1.4)
+  * remove extended key handling (2.1.4)
+  * rewrite duplicate key support (2.1.5)
+  * add support for fixed length records that can be embedded in the node (2.1.3 - 2.1.5)
   * add row level compression
 
-### MySQL support
-Create a MySQL backend for hamsterdb.
+***
 
 ### Database Concurrency
 Requirement: a single database access should be wait-free and non-blocking. 
 
 This requirement is covered in a separate design document: [[Concurrency design]].
+
+### Preallocate file space
+When creating a file, add a new PARAM option which allows to preallocate index storage for N keys. These pages should be aligned in a way that is optimized for CPU caches. The key word is "cache oblivious btree", and there are many research papers:
+http://www.cc.gatech.edu/~bader/COURSES/UNM/ece637-Fall2003/papers/BDF00.pdf, http://www.cs.cmu.edu/~jfineman/cobtree.pdf, http://arxiv.org/pdf/1307.5899.pdf.
+
+At creation, the index is pre-allocated and the space required by the index is reserved for index page allocations (and nothing else!). Also, the whole file can be mmapped, instead of using read(2). A distribution function then returns the offset of a page in this reserved space.
+
+### MySQL support
+Create a MySQL backend for hamsterdb.
 
 ### Scans
 
