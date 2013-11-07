@@ -22,9 +22,7 @@ This is not yet a design, rather a sketch book for ideas.
     * split is performed offline, then atomically updated in the page mapping
     * same for merges (get rid of shifts)
     * Cursors must continue to work if their page is replaced or SMO'ed
-1. TTree access must become atomic
-    * improve separation of TTree and Btree
-1. introduce delta updates
+1. Rewrite TTree operations as delta updates; a delta update thus becomes part of a Transaction
 1. merge delta updates
 1. merge delta updates in background
 1. merge committed transactions in background
@@ -43,7 +41,6 @@ This is not yet a design, rather a sketch book for ideas.
     at the same time
 1. how to have a commercial and non-commercial version with and without
     concurrency, by using the same code base?
-
 
 I/O operations should be parallel; especially SSDs can support up to 64 parallel IOps (see http://highscalability.com/blog/2012/12/10/switch-your-databases-to-flash-storage-now-or-youre-doing-it.html). Queue dirty pages in the background and write them asynchronously. Also read pages asynchronously by trying to "look ahead". Records can be fetched asynchronously (maybe this requires new APIs).
 
