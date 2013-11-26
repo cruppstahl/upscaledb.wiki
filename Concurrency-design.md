@@ -8,6 +8,20 @@ This is not yet a design, rather a sketch book for ideas.
 1. Compression
 1. Encryption
 
+### Implementation
+Each API function locks at least one object:
+    - Environment (usually a shared lock, but ham_env_close locks exclusively)
+    - Database (usually a shared lock, but ham_db_close locks exclusively)
+    - Others (Cursor, Transaction) - always exclusive locks
+Internally, all shared state has to be eliminated or transformed into read-only state (With atomic updates). This includes
+    - Cache/Page list in the Page Manager
+    - Freelist (has to be removed)
+    - List of open Databases
+    - List of open Transactions (and their data)
+    - List of open Cursors (and their data)
+
+All objects have to be reviewed, i.e. db->set_error()/db->get_error() have to be removed. The Transactions and the delta updates have to be separated from each other. There will be many more changes required...
+
 The file is a container for streams:
 1. meta information (the header page)
 1. page manager (growing pages, splitting...)
