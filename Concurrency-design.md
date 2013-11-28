@@ -7,6 +7,7 @@ This is not yet a design, rather a sketch book for ideas.
 1. A single append-only file
 1. Compression
 1. Encryption
+1. Remove structural dependencies (i.e. linked lists between databases, transactions, cursors, pages...)
 
 ### Implementation
 Each API function locks at least one object:
