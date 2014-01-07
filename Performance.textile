@@ -8,13 +8,9 @@ h3. Memory Mapped files
 
 Memory mapped pages are a limited resource in your system. The implementation prior to 2.1.0 was inefficient, and huge caches with several hundred megabytes often depleted system resources. In 2.1. 0 and later this will not happen. 
 
-h3. Extended keys
-
-Avoid extended keys; in worst case, they require a disk access to load the "overflow" part of the key. Try to keep the keys as small as possible.
-
 h3. Key size
 
-Keep keys as small as possible. The more keys fit into a database page, the less I/O is required. You can set the keysize with `HAM_PARAM_KEYSIZE` when creating a new Database.
+Keep keys as small as possible. The more keys fit into a database page, the less I/O is required. You can set the keysize with `HAM_PARAM_KEY_SIZE` when creating a new Database. A fixed length key size is more efficient than variable length keys.
 
 h3. Key type
 
