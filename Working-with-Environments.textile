@@ -90,7 +90,7 @@ The parameter @HAM_PARAM_KEY_TYPE@ describes the key type; the following values 
 # @HAM_TYPE_BINARY@: your keys are arbitrary binary data, and sorted with a built-in sort function based on memcmp(); use @HAM_PARAM_KEY_SIZE@ to specify a constant key size, otherwise the keys have variable length
 # @HAM_TYPE_CUSTOM@: same as @HAM_TYPE_BINARY@, but uses a user-provided callback function for sorting
 
-In addition, you can optionally specify @HAM_PARAM_RECORD_SIZE@ a fixed record length, if all your records have the same size. If your record size and key size are small enough, then hamsterdb will squeeze the records into the Btree instead of allocating extra blob storage. This can have a tremendous performance advantage.
+In addition, you can optionally specify @HAM_PARAM_RECORD_SIZE@ a fixed record length, if all your records have the same size. If your record size and key size are small enough, then hamsterdb will squeeze the records into the Btree instead of allocating extra blob storage. This can have a tremendous performance advantage. (You can use the tool _ham_info_ to check whether the records are stored inline or not.)
 
 Here is a short example, copied from __samples/env1.c__. It creates a database for 32bit (4 byte) numeric keys.
 
