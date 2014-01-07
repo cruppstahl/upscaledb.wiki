@@ -1,5 +1,3 @@
-h2. Creating a Database
-
 The API of hamsterdb is simple to use. In this example, we create a new Database and later insert some values, look them up and then delete them again.
 
 If you want to see a sample code you may find the file __samples/db1.c__ (or __samples/db6.cpp__, if you prefer C++) of interest.
