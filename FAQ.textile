@@ -1,13 +1,3 @@
-h3. What's the key size? I thought hamsterdb supports variable length keys?
-
-Yes, hamsterdb supports variable length keys. However, a B+Tree structure, which is used for managing the data, can only hold fixed length keys. If you insert a key, which is longer than this (fixed) index key length, hamsterdb will truncate the key and allocate an overflow area, which is large enough to hold the "overlapping" part of the key.
-
-h3. Why is the default key size 21 byte?
-
-hamsterdb tries to take advantage of modern processor's caching mechanism. Cache lines are usually 32 bytes large. Each Database key has an internal overhead of 11 bytes. If the total key size is 32 bytes, and you substract the overhead of 11 bytes, the remaining 21 bytes are for the key data.
-
-Benchmarks show that a total key size of 32 bytes result in a (small) performance advantage (i.e. compared to a size of 40 or 50 bytes). However, if your keys are smaller, a total key size of 16 bytes (which means a payload of 5 bytes) would be better, because more keys would fit on a Database page, and less page splits would happen.
-
 h3. How can I tune hamsterdb for performance?
 
 See [[Performance]].
