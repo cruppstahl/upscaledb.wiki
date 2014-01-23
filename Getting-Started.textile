@@ -1,5 +1,3 @@
-h2. Getting Started
-
 This tutorial demonstrates the use of hamsterdb Embedded Storage. It will show how to create or open a Database, insert items, look them up and delete them. It will also demonstrate the use of Database Cursors to enumerate all items and to insert or delete items using Cursors. But before hamsterdb can be used, it has to be configured, compiled and installed. These steps are also described in this chapter.
 
 hamsterdb Embedded Storage is written in ANSI-C and thus can be compiled on nearly every available C compiler.
