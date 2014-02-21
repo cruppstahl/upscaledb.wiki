@@ -120,13 +120,18 @@ Things to look into:
 Roadmap:
   * ~~rewrite the existing functionality with a template class~~
   * ~~add support for fixed length keys (INT8, UINT8, INT16, UINT16, INT32, UINT32, FLOAT, DOUBLE, BLOB)~~ (released in 2.1.3)
-  * add support for variable length keys (BLOB) (2.1.4)
-  * remove extended key handling (2.1.4)
-  * rewrite duplicate key support (2.1.5)
-  * add support for fixed length records that can be embedded in the node (2.1.3 - 2.1.5)
+  * ~~add support for variable length keys (BLOB) (2.1.4)~~
+  * ~~remove extended key handling (2.1.4)~~
+  * ~~rewrite duplicate key support (2.1.5)~~
+  * ~~add support for fixed length records that can be embedded in the node (2.1.3 - 2.1.5)~~
   * add row level compression
 
 ***
+
+~~~### Improve Recovery ###~~~
+Merge Log and Journal. Currently, both are working in a very similar manner, even the code looks similar. As a consequence, the .log0 file will be removed. The changeset with the physical WAL is then storedin .jrn0 or .jrn1. 
+
+Also use buffering for the journal files to reduce I/O.
 
 ### Database Concurrency
 Requirement: a single database access should be wait-free and non-blocking. 
