@@ -1,13 +1,12 @@
 This is not yet a design, rather a sketch book for ideas.
 
 ### Objectives
-1. Pages can be resized
-1. Freelist becomes obsolete (it costs lots of performance)
+1. ~~~Freelist becomes obsolete (it costs lots of performance)~~~ - done
 1. Delta updates
+1. Remove structural dependencies (i.e. linked lists between databases, transactions, cursors, pages...)
 1. A single append-only file
 1. Compression
 1. Encryption
-1. Remove structural dependencies (i.e. linked lists between databases, transactions, cursors, pages...)
 
 ### Implementation
 Each API function locks at least one object:
@@ -25,60 +24,16 @@ All objects have to be reviewed, i.e. db->set_error()/db->get_error() have to be
 
 The file is a container for streams:
 1. meta information (the header page)
-1. page manager (growing pages, splitting...)
 1. pages (delta updates)
-1. log (should become obsolete through atomic accesses)
-1. journal (should become obsolete through delta updates)
-
-Each data written to a file belongs to a stream
-1. the lss module buffers the data
-1. flushes automatically when a txn is committed, ham_env_flush is called or
-    when the buffer overflows
-1. every buffer has a header (identifies the stream) and a trailer; the trailer
-    has physical file offsets of the first buffer of each stream
-1. every buffer can contain one or more payloads for that specific stream
-1. when opening the file, seek those start buffers and then walk along the
-    streams, each buffer replacing/updating the previous contents
-
-The page-manager is the authoritative keeper of page information
-- stores an array of page IDs and relevant information:
-    - the address of the page on disk
-    - the page type
-    - the pointer to the Page structure
-    - whether the page is used or free
-    - when the page was accessed for the last time
-    - (number of pending delta updates)
+1. log (should sooner or later become obsolete through atomic accesses)
+1. journal
 
 ### Roadmap
 
-1. Subclass Page for BlobPage, BtreePage, HeaderPage
-1. Remove the cache; the PageManager takes control of all pages and
-    maps page ID to address and Page structure, and flushes pages that
-    are no longer required
-1. The LSS module is able to buffer changes and flush them on request
-    or to empty the buffer (later: flush is async)
-1. The LSS can request streams to write checkpoints if the number of delta updates exceeds a threshold
-1. The page-manager is its own stream, storing freelist updates
-1. Allocation of a page no longer requires an actual allocation in the file
-1. LSS: file format stores logical "streams" for logging, journal,
-    indices, page-manager is its own stream, storing freelist updates, records, page mapping
-    * at startup, journal and page manager streams are re-applied; everything else is loaded on demand
-    * buffers the data (i.e. 1 mb), flushes/fsyncs after a commit
-        or a manual flush
-    * Rewrite recovery process by re-creating/-applying the streams
-1. Blob pages store their own freelist information and know when they are empty
-1. PageManager handles free pages; get rid of the freelist
-1. When log and journal are added to the stream, they will create a lot of
-    garbage; group them together as much as possible, then the page_manager
-    can reuse them when they're no longer required
-    - also requires a "vacuumize" API
-1. PageManager: use virtual/elastic pages, map page IDs to offsets
-    * unused pages are stored in mapping
-    * grow b+tree pages instead of splitting them
-1. BlobManager: increase size of blob pages
-    * store freelist in page
-    * use delta updates?
-1. Freelist: no longer required
+1. ~~~Blob pages store their own freelist information and know when they are empty~~~
+1. ~~~PageManager handles free pages; get rid of the freelist~~~
+1. Btree: separate SMOs from the actual operations
+1. Btree: run the SMOs in background
 1. "vacuumize", reuse unused pages (or always append, depending on
     configuration)
 1. transform btree to a "true" ARS without the WAL
@@ -94,8 +49,8 @@ The page-manager is the authoritative keeper of page information
 ### Ideas
 
 1. hot backups (COMM)
-1. LSS could be zlib-compressed (COMM)
-1. LSS could be AES-encrypted (COMM)
+1. journal could be compressed (COMM)
+1. journal could be AES-encrypted (COMM)
 
 ### Questions
 
