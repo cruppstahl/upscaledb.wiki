@@ -1,45 +1,40 @@
 This is not yet a design, rather a sketch book for ideas.
 
 ### Objectives
-1. ~~~Freelist becomes obsolete (it costs lots of performance)~~~ - done
+1. ~~Freelist becomes obsolete (it costs lots of performance)~~ - done
 1. Delta updates
 1. Remove structural dependencies (i.e. linked lists between databases, transactions, cursors, pages...)
-1. A single append-only file
-1. Compression
-1. Encryption
+1. Apply delta updates in parallel, without locking
+1. Flush purged pages in background
+1. Flush committed Transactions in background
 
 ### Implementation
 Each API function locks at least one object:
-    - Environment (usually a shared lock, but ham_env_close locks exclusively)
-    - Database (usually a shared lock, but ham_db_close locks exclusively)
-    - Others (Cursor, Transaction) - always exclusive locks
+    * Environment (usually a shared lock, but ham_env_close locks exclusively)
+    * Database (usually a shared lock, but ham_db_close locks exclusively)
+    * Others (Cursor, Transaction) - always exclusive locks
+
 Internally, all shared state has to be eliminated or transformed into read-only state (With atomic updates). This includes
-    - Cache/Page list in the Page Manager
-    - Freelist (has to be removed)
-    - List of open Databases
-    - List of open Transactions (and their data)
-    - List of open Cursors (and their data)
+    * Cache/Page list in the Page Manager
+    * Freelist (has to be removed)
+    * List of open Databases
+    * List of open Transactions (and their data)
+    * List of open Cursors (and their data)
 
 All objects have to be reviewed, i.e. db->set_error()/db->get_error() have to be removed. The Transactions and the delta updates have to be separated from each other. There will be many more changes required...
 
-The file is a container for streams:
-1. meta information (the header page)
-1. pages (delta updates)
-1. log (should sooner or later become obsolete through atomic accesses)
-1. journal
-
 ### Roadmap
 
-1. ~~~Blob pages store their own freelist information and know when they are empty~~~
-1. ~~~PageManager handles free pages; get rid of the freelist~~~
+1. ~~Blob pages store their own freelist information and know when they are empty~~
+1. ~~PageManager handles free pages; get rid of the freelist~~
 1. Btree: separate SMOs from the actual operations
-1. Btree: run the SMOs in background
-1. "vacuumize", reuse unused pages (or always append, depending on
-    configuration)
+1. Btree: add Delta Updates
+1. Btree: append Delta Updates without locking, in parallel
+1. Btree: flush pages in background
 1. transform btree to a "true" ARS without the WAL
     * SMOs must be atomic
     * split is performed offline, then atomically updated in the page mapping
-    * same for merges (get rid of shifts)
+    * same for merges ~~(get rid of shifts)~~
     * Cursors must continue to work if their page is replaced or SMO'ed
 1. Rewrite TTree operations as delta updates; a delta update thus becomes part of a Transaction
 1. merge delta updates
