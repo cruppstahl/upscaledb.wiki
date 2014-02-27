@@ -128,10 +128,10 @@ Roadmap:
 
 ***
 
-### ~~~Erlang API~~~ ###
+### ~~Erlang API~~ ###
 ... with QuickCheck tests
 
-### ~~~Improve Recovery~~~ ###
+### ~~Improve Recovery~~ ###
 Merge Log and Journal. Currently, both are working in a very similar manner, even the code looks similar. As a consequence, the .log0 file will be removed. The changeset with the physical WAL is then storedin .jrn0 or .jrn1. 
 
 Also use buffering for the journal files to reduce I/O.
