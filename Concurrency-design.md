@@ -27,7 +27,7 @@ All objects have to be reviewed, i.e. db->set_error()/db->get_error() have to be
 
 1. ~~Blob pages store their own freelist information and know when they are empty~~
 1. ~~PageManager handles free pages; get rid of the freelist~~
-1. Btree: separate SMOs from the actual operations
+1. ~~Btree: separate SMOs from the actual operations~~
 1. Btree: add Delta Updates
 1. Btree: append Delta Updates without locking, in parallel
 1. Btree: flush pages in background
