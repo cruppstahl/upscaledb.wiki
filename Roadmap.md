@@ -124,7 +124,6 @@ Roadmap:
   * ~~remove extended key handling (2.1.4)~~
   * ~~rewrite duplicate key support (2.1.5)~~
   * ~~add support for fixed length records that can be embedded in the node (2.1.3 - 2.1.5)~~
-  * add row level compression
 
 ***
 
@@ -135,6 +134,21 @@ Roadmap:
 Merge Log and Journal. Currently, both are working in a very similar manner, even the code looks similar. As a consequence, the .log0 file will be removed. The changeset with the physical WAL is then storedin .jrn0 or .jrn1. 
 
 Also use buffering for the journal files to reduce I/O.
+
+### heavy-weight Compression ###
+Different libraries should be supported:
+   * ~~snappy~~
+   * ~~lzf~~
+   * ~~lzo~~
+   * ~~zlib~~
+
+Compression should be available...
+   * ~~for the journal~~
+   * for the records
+
+### Hot backups
+
+### hola - hamsterdb online analytical functions
 
 ### Database Concurrency
 Requirement: a single database access should be wait-free and non-blocking. 
