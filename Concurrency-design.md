@@ -1,62 +1,51 @@
 This is not yet a design, rather a sketch book for ideas.
 
 ### Objectives
-1. ~~Freelist becomes obsolete (it costs lots of performance)~~ - done
-1. Delta updates
-1. Remove structural dependencies (i.e. linked lists between databases, transactions, cursors, pages...)
-1. Apply delta updates in parallel, without locking
-1. Flush purged pages in background
-1. Flush committed Transactions in background
+The concurrency vision for hamsterdb works as follows:
+1. There are multiple readers and multiple writers
+1. writers only modify the cached pages
+    1. preferably by attaching delta updates
+    1. ... or attaching a TransactionOperation
+1. periodically, the modified pages are flushed to disk -> in background!
+1. if transactions are enabled then the changeset is flushed to disk -> in background!
+1. Delta Updates are merged in background, preferably in parallel (blocking reads, but allowing
+    for more DUs to be attached)
 
 ### Implementation
+1. ~~Freelist becomes obsolete (it costs lots of performance)~~ - done
+1. remove TransactionOperations from the txn-code; rename to DeltaUpdate
+1. Delta Updates are managed internally in the node, applied asynchronously
+1. A TransactionOperation can become a DeltaUpdate without requiring blocking allocations
+1. Remove structural dependencies (i.e. linked lists between databases, transactions, cursors, pages...)
+1. Refactor and make atomic:
+    1. PageManager
+    1. HeaderPage of the Environment
+    1. Database list
+    1. Transaction list
+    1. Cursor list
+    1. etc...
+1. Flush purged pages in background
+1. Flush committed Transactions in background
+1. Apply SMOs in background ("janitor")
+1. Apply delta updates in background ("janitor")
+
+### Notes
 Each API function locks at least one object:
-    * Environment (usually a shared lock, but ham_env_close locks exclusively)
-    * Database (usually a shared lock, but ham_db_close locks exclusively)
-    * Others (Cursor, Transaction) - always exclusive locks
+   * Environment (usually a shared lock, but ham_env_close locks exclusively)
+   * Database (usually a shared lock, but ham_db_close locks exclusively)
+   * Others (Cursor, Transaction) - always exclusive locks
 
 Internally, all shared state has to be eliminated or transformed into read-only state (With atomic updates). This includes
-    * Cache/Page list in the Page Manager
-    * Freelist (has to be removed)
-    * List of open Databases
-    * List of open Transactions (and their data)
-    * List of open Cursors (and their data)
+   * Cache/Page list in the Page Manager
+   * ~~Freelist (has to be removed)~~
+   * PageManager
+   * Environment header
+   * List of open Databases
+   * List of open Transactions (and their data)
+   * List of open Cursors (and their data)
 
 All objects have to be reviewed, i.e. db->set_error()/db->get_error() have to be removed. The Transactions and the delta updates have to be separated from each other. There will be many more changes required...
 
-### Roadmap
-
-1. ~~Blob pages store their own freelist information and know when they are empty~~
-1. ~~PageManager handles free pages; get rid of the freelist~~
-1. ~~Btree: separate SMOs from the actual operations~~
-1. Btree: add Delta Updates
-1. Btree: append Delta Updates without locking, in parallel
-1. Btree: flush pages in background
-1. transform btree to a "true" ARS without the WAL
-    * SMOs must be atomic
-    * split is performed offline, then atomically updated in the page mapping
-    * same for merges ~~(get rid of shifts)~~
-    * Cursors must continue to work if their page is replaced or SMO'ed
-1. Rewrite TTree operations as delta updates; a delta update thus becomes part of a Transaction
-1. merge delta updates
-1. merge delta updates in background
-1. merge committed transactions in background
-
-### Ideas
-
-1. hot backups (COMM)
-1. journal could be compressed (COMM)
-1. journal could be AES-encrypted (COMM)
-
-### Questions
-
-1. can we still shrink the file when closing it? - no, unless we try to
-    vacuumize before closing
-1. SMOs must be atomic and must not conflict when multiple SMOs appear
-    at the same time
-1. how to have a commercial and non-commercial version with and without
-    concurrency, by using the same code base?
-1. When a file is opened/recovered, how to proceed? The start of a stream (= last checkpoint) is read from the file tail, but how to know where the delta updates continue, without searching through the whole file? Especially since the delta updates might be scattered all over the place?
-1. Log/Journal/Delta updates will create lots of garbage in the file; how can we re-use the deleted space?
 
 I/O operations should be parallel; especially SSDs can support up to 64 parallel IOps (see http://highscalability.com/blog/2012/12/10/switch-your-databases-to-flash-storage-now-or-youre-doing-it.html). Queue dirty pages in the background and write them asynchronously. Also read pages asynchronously by trying to "look ahead". Records can be fetched asynchronously (maybe this requires new APIs).
 
