@@ -96,10 +96,11 @@ By default, `ham_bench` stops after 1 million database operations. You can chang
     --use-transactions=tmp             enables transactions and runs each database operation in a temporary transaction
     --use-transactions=all             enables transactions and runs *all* database operations in one single transaction
     --use-transactions=n               enables transactions and groups <n> database operations in a transaction
+    --flush-txn-immediately            does not buffer Transactions before they are committed (`HAM_FLUSH_WHEN_COMMITTED`)
+    --disable-recovery                 disables recovery; used in combination with Transactions
     --inmemorydb                       runs hamsterdb in memory only
     --use-fsync                        uses fsync after transactions are committed
     --use-recovery                     uses recovery, even if transactions are disabled
-    --use-encryption                   enables AES encryption
     --use-remote                       enables the remote client/server
     --use-cursors                      uses a database cursor for all operations
 
