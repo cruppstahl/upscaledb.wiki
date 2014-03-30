@@ -40,4 +40,4 @@ This tutorial is always under development. The most recent version of this docum
 
 h2. hamsterdb Embedded Storage Licensing
 
-hamsterdb Embedded Storage is an open source library licensed under the GNU General Public License (GPL) 2.0 or 3.0. Commercial licenses are available. If you download the hamsterdb source files, the GPL licenses can be found in the file COPYING.GPL2 or COPYING.GPL3. The GPL is a viral license. In plain English, it says that you are only allowed to link against GPL libraries if your own sources are also released under the GPL. Please read those license terms carefully. If they are not acceptable to you, then commercial licenses can be obtained at "http://www.hamsterdb.com/store":http://www.hamsterdb.com/store.
+hamsterdb Embedded Storage is an open source library licensed under the Apache Public License (APL) 2.0. If you download the hamsterdb source files, the APL licenses can be found in the file COPYING. The APL allows usage of hamsterdb in open source and closed source (commercial) applications, practically without limitations. Older versions of hamsterdb were released under GPL 2.0/GPL 3.0, which was more restrictive.
