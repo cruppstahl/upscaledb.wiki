@@ -6,14 +6,19 @@ hamsterdb's performance depends on its configuration, the different APIs that yo
 
 Unix and Windows users find `ham_bench` in the `tools/ham_bench` directory; the executable file is called `ham_bench` (or `ham_bench.exe`). Simply execute it and it will insert 1 million random keys, each key with a size of 16 bytes and each record 1024 bytes large. A progress bar is shown, and at the end a few statistical results are printed to screen:
 
-    hamsterdb 2.1.3 - Copyright (C) 2005-2013 Christoph Rupp (chris@crupp.de).
+    hamsterdb 2.1.7 - Copyright (C) 2005-2014 Christoph Rupp (chris@crupp.de).
 
-    This program is free software; you can redistribute it and/or modify it
-    under the terms of the GNU General Public License as published by the Free
-    Software Foundation; either version 2 of the License,
-    or (at your option) any later version.
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
 
-    See file COPYING.GPL2 and COPYING.GPL3 for License information.
+        http://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
 
     Configuration: --seed=1381063435 --keysize=16 --recsize=1024 --distribution=random 
 
@@ -41,15 +46,14 @@ Try running `./ham_bench --help` to get a full overview about the various option
 hamsterdb 2.2.x supports basic schema information, and `ham_bench` exposes these parameters. The following options describe the key's type:
 
     --key=binary                       binary data (this is the default)
+    --key=string                       concatenated ascii strings from /usr/share/dict
     --key=custom                       binary data, but uses a user-supplied callback function to compare keys
     --key=uint8                        unsigned integer, 8 bits (1 byte)
     --key=uint16                       unsigned integer, 16 bits (2 byte)
     --key=uint32                       unsigned integer, 32 bits (4 byte)
     --key=uint64                       unsigned integer, 64 bits (8 byte)
 
-For `custom` and `binary` key types you can specify the additional key size with the `--keysize` parameter.
-
-Finally, you can even distinguish between the logical key size (`--keysize`) and the key size in the B+Tree node (`--btree-keysize`). If the keys do not fit into the B+Tree key, an overflow area is allocated and additional I/O is required to look up or insert keys.
+For `custom`, `string` and `binary` key types you can specify the additional key size with the `--keysize` parameter.
 
 The record size can be specified with `--recsize`. The default is 1024 bytes.
 
