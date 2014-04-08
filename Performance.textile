@@ -24,6 +24,16 @@ h3. Pagesize
 
 The default pagesize is always a good start. However, if your keys are larger, you might want to increase the page size. Otherwise pages have to be split too often. Again it helps if you write a benchmark or use @ham_bench@.
 
+h3. Compiler Flags
+
+The GNU compiler collection has a few switches which squeeze out extra performance:
+
+    -mfpmath=sse -Ofast -flto -march=native -funroll-loops
+
+This switch can be enabled at compile time:
+
+    ./configure CFLAGS="-mfpmath=sse -Ofast -flto -march=native -funroll-loops"
+
 h3. Transactions (version 2.x)
 
 In 2.x, transaction states are stored in memory and are consolidated with the B+tree index at runtime. 
