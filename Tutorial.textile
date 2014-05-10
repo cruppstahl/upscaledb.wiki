@@ -10,18 +10,18 @@ Permission is granted to copy, distribute and/or modify this document under the 
 
 h2. Table of Contents
 
-* Introduction [[Introduction]]
+* [[Introduction]]
 ** What is hamsterdb Embedded Storage?
 ** Material Covered
 ** Conventions Used in this Tutorial
 ** More Documentation on hamsterdb Embedded Storage 
 ** Obtaining the Most Recent Versions
 ** hamsterdb Embedded Storage Licensing
-* Getting Started [[Getting Started]]
+* [[Getting Started]]
 ** Building for UNIX/POSIX systems
 ** Building for Microsoft Windows
 ** Porting hamsterdb Embedded Storage to Other Platforms
-* Working with Environments [[Working with Environments]]
+* [[Working with Environments]]
 ** Creating a new Environment 
 *** Creating In-Memory Environments 
 ** Opening an Environment Opening an Environment
@@ -30,16 +30,16 @@ h2. Table of Contents
 ** Renaming a Database in an Environment 
 ** Removing a Database from an Environment 
 ** Closing an Environment 
-* Creating a Database [[Creating a Database]]
+* [[Creating a Database]]
 ** Creating an In-Memory Database 
 ** Creating a Record Number Database 
-* Opening a Database [[Opening a Database]]
-* Changing the Default Key Sorting [[Changing the Key Sorting]]
-* Inserting Database Items [[Inserting Database Items]]
-* Deleting Database Items [[Deleting Database Items]]
-* Looking up Database Items [[Looking up Database Items]]
-* Working with Partial Access [[Working with Partial Access]]
-* Working with Database Cursors [[Working with Database Cursors]]
+* [[Opening a Database]]
+* [[Changing the Key Sorting]]
+* [[Inserting Database Items]]
+* [[Deleting Database Items]]
+* [[Looking up Database Items]]
+* [[Working with Partial Access]]
+* [[Working with Database Cursors]]
 ** Creating a Database Cursor 
 ** Moving Database Cursors 
 ** Inserting Database Items with Cursors
@@ -48,22 +48,22 @@ h2. Table of Contents
 ** Deleting Database Items with Cursors
 ** Cloning a Database Cursor
 ** Closing a Database Cursor
-* Closing a Database [[Closing a Database]]
-* Working with Duplicate Keys [[Working with Duplicate Keys]]
+* [[Closing a Database]]
+* [[Working with Duplicate Keys]]
 ** Enabling Duplicate Keys 
 ** Inserting Duplicate Keys 
 ** Traversing Duplicate Keys 
 ** Replacing Duplicate Keys 
 ** Get the Number of Duplicate Keys 
 ** Deleting Duplicate Keys 
-* Working with Transactions [[Working with Transactions]]
+* [[Working with Transactions]]
 ** Transaction support in hamsterdb Embedded Storage 
 ** Enabling Transactions 
 ** Beginning a new Transaction 
 ** Using Transactions 
 ** Committing a Transaction 
 ** Aborting a Transaction 
-* Approximate Matching [[Approximate Matching]]
-* Accessing Remote Databases [[Remote Databases]]
-* The C++ API [[The C++ API]]
-* Troubleshooting [[Troubleshooting]]
+* [[Approximate Matching]]
+* [[Remote Databases]]
+* [[The C++ API]]
+* [[Troubleshooting]]
