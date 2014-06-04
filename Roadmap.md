@@ -1,4 +1,4 @@
-See RoadmapDone for the things that were already implemented.
+See [[RoadmapDone]] for the things that were already implemented.
 
 ### heavy-weight Compression ###
 Different libraries should be supported:
@@ -9,21 +9,29 @@ Different libraries should be supported:
 
 Compression should be available...
    * ~~for the journal~~
-   * for the records
+   * ~~for the records~~
+   * ~~for the keys~~
 
-### lightweight compression for the keys
-   * using any of the above algorithms
-   * using prefix compression (requires delta updates, bulk updates)
+### ~~hola - hamsterdb online analytical functions~~
+   * An API for performing COUNT ... [where], COUNT DISTINCT ... [where], SELECT, SUM, AVERAGE
+   * implemented in 2.1.8
+
+### ~~ Improve performance for remote access~~
+   * need to get rid of ProtocolBuffers - too slow
+
+### Python API
 
 ### Delta updates
    -> described in the TODO file
 
 ### Bulk updates
 
-### Hot backups
-  -> described in the TODO file
+### lightweight compression for the keys
+   * ~~using any of the above algorithms (snappy, zlib, lzo, lzf)~~
+   * prefix compression (requires delta updates, bulk updates)
+   * bitmap compression for integers
 
-### hola - hamsterdb online analytical functions
+### Hot backups
   -> described in the TODO file
 
 ### Database Concurrency
