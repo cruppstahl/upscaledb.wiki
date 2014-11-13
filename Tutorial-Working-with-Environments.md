@@ -25,12 +25,12 @@ The function `ham_env_create` is used to create a new Environment. It
 allocates an Environment handle (of type `ham_env_t`). All functions are
 declared in *include/ham/hamsterdb.h* as follows:
 
-pre. ham*status*t ham*env*create (ham*env*t ****env, const
-char**filename, ham*u32*t flags, \
- ham*u32*t mode, const ham*parameter*t**param);
+    ham_status_t
+    ham_env_create (ham_env_t **env, const char *filename, ham_u32_t flags,
+                ham_u32_t mode, const ham_parameter_t *param);
 
 [API reference for
-ham*env*create](http://hamsterdb.com/public/scripts/html_www/group__ham__env.html#ga033111f8bf983b5d6275ce84dce3d841)
+ham_env_create](http://hamsterdb.com/public/scripts/html_www/group__ham__env.html#ga033111f8bf983b5d6275ce84dce3d841)
 
 The parameter `param` is a variable length parameter list; the
 parameters `HAM_PARAM_PAGESIZE`, `HAM_PARAM_CACHESIZE` and
@@ -48,22 +48,20 @@ parameter is ignored.
 
 Here’s the code for creating a hamsterdb Environment:
 
-pre. \#include <stdio.h> // for printf\
-\#include <stdlib.h> // for exit\
-\#include <ham/hamsterdb.h>
-
-pre. int main (int argc, char \***argv)\
-{\
- ham*status*t st;\
- ham*env*t**env;\
-. \
- if ((st = ham*env*create (env, “test.db”, 0, 0664, 0)) != HAM*SUCCESS)
-{\
- printf \\n", st, ham*strerror (st));\
- exit (–1);\
- }\
- // …\
-}
+    #include <stdio.h> // for printf
+    #include <stdlib.h> // for exit
+    #include <ham/hamsterdb.h>
+    
+    int main (int argc, char **argv) {
+      ham_status_t st;
+      ham_env_t *env;
+    
+      if ((st = ham_env_create (env, “test.db”, 0, 0664, 0)) != HAM_SUCCESS) {
+        printf ("error %d (%s)\n", st, ham_strerror (st));
+        exit (–1);
+      }
+      // …
+    }
 
 ### Creating In-Memory Environments
 
@@ -79,11 +77,10 @@ is forbidden.
 
 Here is a code snippet creating an In-Memory Environment:
 
-pre. if ((st = ham*env*create (env, NULL, HAM*IN*MEMORY, 0, 0)) !=
-HAM*SUCCESS) {\
- printf \\n", st, ham*strerror (st));\
- exit (–1);\
-}
+    if ((st = ham_env_create (env, NULL, HAM_IN_MEMORY, 0, 0)) != HAM_SUCCESS) {
+      printf ("error %d (%s)\n", st, ham_strerror (st));
+      exit (–1);
+    }
 
 Opening an Environment
 ----------------------
@@ -91,12 +88,12 @@ Opening an Environment
 The procedure of opening an Environment is again quite similar to
 creating an Environment. The file is opened with `ham_env_open`.
 
-pre. ham*status*t ham*env*open (ham*env*t **env, const char**filename,
-ham*u32*t flags,\
- ham*parameter*t \*param);
+    ham_status_t
+    ham_env_open (ham_env_t **env, const char *filename,
+                ham_u32_t flags, ham_parameter_t *param);
 
 [API reference for
-ham*env*open](http://hamsterdb.com/public/scripts/html_www/group__ham__env.html#ga4dbe3a84324f142a7c2344c33314d9b5)
+ham_env_open](http://hamsterdb.com/public/scripts/html_www/group__ham__env.html#ga4dbe3a84324f142a7c2344c33314d9b5)
 
 `param` is a variable parameter list. Usually you can set this parameter
 to *NULL*. See the section “Creating an Environment” for more
@@ -113,12 +110,12 @@ Creating a Database in an Environment
 To create a new Database in an Environment, you need a valid Environment
 handle. Then call `ham_env_create_db` with this Environment handle.
 
-pre. ham*status*t ham*env*create\_db (ham*env*t **env, ham*db*t****db,
-ham*u16*t name, \
- ham*u32*t flags, ham*parameter*t**params);
+    ham_status_t
+    ham_env_create_db (ham_env_t *env, ham_db_t **db, ham_u16_t name,
+                ham_u32_t flags, ham_parameter_t *params);
 
 [API reference of
-ham*env*create\_db](http://hamsterdb.com/public/scripts/html_www/group__ham__env.html#ga5934b6a7c9457afd0ff2c19dd9c6db15)
+ham_env_create_db](http://hamsterdb.com/public/scripts/html_www/group__ham__env.html#ga5934b6a7c9457afd0ff2c19dd9c6db15)
 
 The third parameter of `ham_env_create_db` is the name of the new
 Database – a unique identifier in this Environment. The values 0 and
@@ -135,20 +132,21 @@ look at the API documentation of `ham_env_create_db` for a more
 authoritative list.
 
 The parameter `HAM_PARAM_KEY_TYPE` describes the key type; the following
-values are available:\
-\# `HAM_TYPE_UINT8`: your keys are 8 bit (1 byte) characters\
-\# `HAM_TYPE_UINT16`: your keys are 16 bit (2 byte) numbers\
-\# `HAM_TYPE_UINT32`: your keys are 32 bit (4 byte) numbers\
-\# `HAM_TYPE_UINT64`: your keys are 64 bit (8 byte) numbers\
-\# `HAM_TYPE_REAL32`: your keys are 32 bit (single precision) floating
-point numbers\
-\# `HAM_TYPE_REAL64`: your keys are 64 bit (double precision) floating
-point numbers\
-\# `HAM_TYPE_BINARY`: your keys are arbitrary binary data, and sorted
+values are available:
+
+  * `HAM_TYPE_UINT8`: your keys are 8 bit (1 byte) characters
+  * `HAM_TYPE_UINT16`: your keys are 16 bit (2 byte) numbers
+  * `HAM_TYPE_UINT32`: your keys are 32 bit (4 byte) numbers
+  * `HAM_TYPE_UINT64`: your keys are 64 bit (8 byte) numbers
+  * `HAM_TYPE_REAL32`: your keys are 32 bit (single precision) floating
+point numbers
+  * `HAM_TYPE_REAL64`: your keys are 64 bit (double precision) floating
+point numbers
+  * `HAM_TYPE_BINARY`: your keys are arbitrary binary data, and sorted
 with a built-in sort function based on memcmp (); use
 `HAM_PARAM_KEY_SIZE` to specify a constant key size, otherwise the keys
-have variable length\
-\# `HAM_TYPE_CUSTOM`: same as `HAM_TYPE_BINARY`, but uses a
+have variable length
+  * `HAM_TYPE_CUSTOM`: same as `HAM_TYPE_BINARY`, but uses a
 user-provided callback function for sorting
 
 In addition, you can optionally specify `HAM_PARAM_RECORD_SIZE` a fixed
@@ -161,20 +159,20 @@ can have a tremendous performance advantage. (You can use the tool
 Here is a short example, copied from *samples/env1.c*. It creates a
 database for 32bit (4 byte) numeric keys.
 
-pre. \#define DBNAME\_CUSTOMER 1
-
-pre. ham*db*t \*db;\
-ham*status*t st;\
-ham*parameter*t param[] = {\
- {HAM*PARAM*KEY*TYPE, HAM*TYPE\_UINT32},\
- {0, 0}\
-};
-
-pre. st = ham*env*create*db ;\
-if {\
- printf \\n", st, ham*strerror (st));\
- exit (–1);\
-}
+    #define DBNAME_CUSTOMER 1
+    
+    ham_db_t *db;
+    ham_status_t st;
+    ham_parameter_t param[] = {
+      {HAM_PARAM_KEY_TYPE, HAM_TYPE_UINT32},
+      {0, 0}
+    };
+    
+    st = ham_env_create_db(env, &db, DBNAME_CUSTOMER, 0, &param[0]);
+    if (st != HAM_SUCCESS) {
+      printf ("error %d (%s)\n", st, ham_strerror (st));
+      exit (–1);
+    }
 
 You can now use the Database handle as you normally do, i.e. for Cursor
 operations or inserting/erasing values etc. To close the Database, use
@@ -198,10 +196,11 @@ flag `HAM_RECORD_NUMBER`.
 
 Here is a small snippet showing how to create a Record Number Database:
 
-pre. if ((st = ham*env*create*db ) != HAM*SUCCESS) {\
- printf ("ham*env*create*db failed: %d \\n", st, ham*strerror (st));\
- exit (–1);\
-}
+    st = ham_env_create_db(env, &db, DBNAME_CUSTOMER, HAM_RECORD_NUMBER, 0);
+    if (st != HAM_SUCCESS) {
+      printf ("error %d (%s)\n", st, ham_strerror (st));
+      exit (–1);
+    }
 
 Opening a Database in an Environment
 ------------------------------------
@@ -209,20 +208,20 @@ Opening a Database in an Environment
 To open an existing Database in an Environment, you need a valid
 Environment handle. Then call `ham_env_open_db` with this handle.
 
-pre. ham*status*t ham*env*open\_db (ham*env*t **env, ham*db*t****db,
-ham*u16*t name, \
- ham*u32*t flags, ham*parameter*t**params);
+    ham_status_t
+    ham_env_open_db (ham_env_t *env, ham_db_t **db, ham_u16_t name, 
+                ham_u32_t flags, ham_parameter_t *params);
 
 The third parameter of `ham_env_open_db` is the name of the new
 Database. This name was specified when creating the Database with
 `ham_env_create_db`. If a Database with this name is not found, error
 `HAM_DATABASE_NOT_FOUND` is returned.
 
-pre. st = ham*env*open*db ;\
-if {\
- printf \\n", st, ham*strerror (st));\
- exit (–1);\
-}
+    st = ham_env_open_db(env, &db, DBNAME_CUSTOMER, HAM_RECORD_NUMBER, 0);
+    if (st != HAM_SUCCESS) {
+      printf ("error %d (%s)\n", st, ham_strerror (st));
+      exit (–1);
+    }
 
 You can now use the Database handle as you normally do, i.e. for Cursor
 operations or inserting/erasing values etc. To close the Database, use
@@ -238,12 +237,12 @@ Renaming a Database in an Environment
 You can rename Databases in an Environment with `ham_env_rename_db`.
 This function is declared as follows:
 
-pre. ham*status*t ham*env*rename\_db (ham*env*t \*env, ham*u16*t
-oldname,\
- ham*u16*t newname, ham*u32*t flags);
+    ham_status_t
+    ham_env_rename_db (ham_env_t *env, ham_u16_t oldname,
+                ham_u16_t newname, ham_u32_t flags);
 
 [API reference for
-ham*env*rename\_db](http://hamsterdb.com/public/scripts/html_www/group__ham__env.html#ga07a3749e3dfa88138c3056e5052bb96a)
+ham_env_rename_db](http://hamsterdb.com/public/scripts/html_www/group__ham__env.html#ga07a3749e3dfa88138c3056e5052bb96a)
 
 No error occurs if the Database with the original name is already open.
 
@@ -261,11 +260,11 @@ the Database is deleted from the Environment. This can be a costly
 operation, because all the allocated file pages are moved to the
 freelist, in order to reuse them at a later stage.
 
-pre. ham*status*t ham*env*erase\_db (ham*env*t \*env, ham*u16*t name,
-ham*u32*t flags);
+    ham_status_t
+    ham_env_erase_db (ham_env_t *env, ham_u16_t name, ham_u32_t flags);
 
 [API reference for
-ham*env*erase\_db](http://hamsterdb.com/public/scripts/html_www/group__ham__env.html#ga4ceb71003291e9eabe2df7140c89610c)
+ham_env_erase\_db](http://hamsterdb.com/public/scripts/html_www/group__ham__env.html#ga4ceb71003291e9eabe2df7140c89610c)
 
 It is not possible to call this function on an In-Memory Environment.
 For In-Memory Environments, it is sufficient to just close the Database
@@ -282,16 +281,17 @@ The flag `HAM_AUTO_CLEANUP` automatically closes all open Databases (and
 their Cursors) of this Environment. Otherwise you have to call
 `ham_db_close` for each opened Database to avoid memory leaks.
 
-pre. ham*status*t ham*env*close (ham*env*t \*env, ham*u32*t flags);
+    ham_status_t ham_env_close (ham_env_t *env, ham_u32_t flags);
 
 [API reference for
-ham*env*close](http://hamsterdb.com/public/scripts/html_www/group__ham__env.html#gaec7ee5ca832fa06438b4806ae5e096c4)
+ham_env_close](http://hamsterdb.com/public/scripts/html_www/group__ham__env.html#gaec7ee5ca832fa06438b4806ae5e096c4)
 
 The following code will close the Environment handle and all associated
 Database handles.
 
-pre. st = ham*env*close (env, HAM*AUTO*CLEANUP);\
-if (st != HAM*SUCCESS) {\
- printf \\n", st, ham*strerror (st));\
- exit (–1);\
-}
+    st = ham_env_close (env, HAM_AUTO_CLEANUP);
+    if (st != HAM*SUCCESS) {
+      printf ("error %d (%s)\n", st, ham_strerror (st));
+      exit (–1);
+    }
+

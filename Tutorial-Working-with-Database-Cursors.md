@@ -24,20 +24,20 @@ Transactions are covered in a later chapter.
 The third third parameter is not yet used; always set it to *zero*. Here
 is the declaration of the function:
 
-pre. ham*status*t\
-ham*cursor*create (ham*cursor*t ****cursor, ham*db*t**db,
-ham*txn*t**txn, ham*u32*t flags);
+    ham_status_t
+    ham_cursor_create (ham_cursor_t **cursor, ham_db_t *db,
+                ham_txn_t *txn, ham_u32_t flags);
 
 [API reference of
-ham*cursor*create](http://hamsterdb.com/public/scripts/html_www/group__ham__cursor.html#ga37c8ab3ca9b6005de5cb2c48659fa67f)
+ham_cursor_create](http://hamsterdb.com/public/scripts/html_www/group__ham__cursor.html#ga37c8ab3ca9b6005de5cb2c48659fa67f)
 
 And here is an example of the usage; it creates a Cursor which can
 operate on the Database db:
 
-pre. ham*cursor*t \*cursor;\
-ham*status*t st;\
-if ((st=ham*cursor*create (&cursor, db, NULL, 0))) {\
- // …
+    ham_cursor_t *cursor;
+    ham_status_t st;
+    if ((st = ham_cursor_create (&cursor, db, NULL, 0))) {
+      // …
 
 After creation, the new Cursor does not point to any item in the
 Database.
@@ -53,12 +53,12 @@ With `ham_cursor_move`, you can move the Cursor to the first, last, next
 or previous item in the Database. Here is the declaration of the
 function:
 
-pre. ham*status*t\
-ham*cursor*move (ham*cursor*t **cursor, ham*key*t**key, \
- ham*record*t \*record, ham*u32*t flags);
+    ham_status_t
+    ham_cursor_move (ham_cursor_t *cursor, ham_key_t *key,
+            ham_record_t *record, ham_u32_t flags);
 
 [API reference of
-ham*cursor*move](http://hamsterdb.com/public/scripts/html_www/group__ham__cursor.html#gabed22a217e561c77850928292409d8b8)
+ham_cursor_move](http://hamsterdb.com/public/scripts/html_www/group__ham__cursor.html#gabed22a217e561c77850928292409d8b8)
 
 This function sets the Cursor to the type which is specified in the
 flags. This can be one of `HAM_CURSOR_FIRST`, `HAM_CURSOR_LAST`,
@@ -81,28 +81,26 @@ first to the last element, printing every Database key. (It is assumed
 that the key is of type char \*, and can be printed with printf (“%s”)).
 Since the record of each item is not used, it is not retrieved.
 
-pre. ham*cursor*t \*cursor;\
-ham*status*t st;\
-ham*key*t key;\
-.\
-if ((st = ham*cursor*create (&cursor, db, NULL, 0)))\
- ; // handle error\
-.\
-while (1) {\
- st = ham*cursor*move (cursor, &key, NULL, HAM*CURSOR*NEXT);\
- if (st != HAM*STATUS*OK) {\
- if (st==HAM*KEY*NOT\_FOUND)\
- break; // reached the end of the database\
- else\
- printf (“database error: %d\\n”, st);\
- exit (–1);\
- }\
- printf (“key: %s\\n”, (char \*)key.data);\
-}
+    ham_cursor_t *cursor;
+    ham_status_t st;
+    ham_key_t key;
+
+    if ((st = ham_cursor_create (&cursor, db, NULL, 0)))
+      // handle error...
+
+    while (1) {
+      st = ham_cursor_move (cursor, &key, NULL, HAM_CURSOR_NEXT);
+      if (st != HAM_STATUS_OK) {
+        if (st != HAM_KEY_NOT_FOUND)
+          printf (“database error: %d\n”, st);
+        exit (–1);
+      }
+      printf (“key: %s\n”, (char *)key.data);
+    }
 
 Since we are only interested in the keys of the Database items, we do
 not request the record. Therefore, the third parameter of
-ham*cursor*move is set to *NULL*.
+`ham_cursor_move` is set to *NULL*.
 
 `ham_cursor_move` will return `HAM_KEY_NOT_FOUND` if the Cursor points
 to the last item in the Database and the next item is requested, or if
@@ -116,29 +114,21 @@ inserted successfully, the Cursor will point to the new item. Otherwise,
 the Cursor is not modified. Here is the declaration of
 `ham_cursor_insert`:
 
-pre. ham*status*t\
-ham*cursor*insert (ham*cursor*t **cursor, ham*key*t**key, \
- ham*record*t \*record, ham*u32*t flags);
+    ham_status_t
+    ham_cursor_insert (ham_cursor_t *cursor, ham_key_t *key,
+            ham_record_t *record, ham_u32_t flags);
 
 [API reference of
-ham*cursor*insert](http://hamsterdb.com/public/scripts/html_www/group__ham__cursor.html#ga4e2861736763d02a2a04f01ee787c37a)
+ham_cursor_insert](http://hamsterdb.com/public/scripts/html_www/group__ham__cursor.html#ga4e2861736763d02a2a04f01ee787c37a)
 
-And here is an example of the usage; it returns the key “hello” and the
-record [world]()
+And here is an example of the usage; it inserts the key “hello” and the
+record "world".
 
-pre. ham*key*t key;\
-ham*record*t record;\
-ham*status*t st;\
-memset (&key, 0, sizeof (key));\
-key.data=“hello”;\
-key.size=strlen (key.data)+1; /\* +1 for the terminating zero-byte **/\
-.\
-memset );\
-record.data=“world”;\
-record.size=strlen +1; /** +1 for the terminating zero-byte \*/\
-.\
-if ((st=ham*cursor*insert (cursor, &key, &record, 0))) {\
- // …
+    ham_key_t key = ham_make_key("hello", strlen("hello") + 1);
+    ham_record_t record = ham_make_record("world", strlen("world") + 1);
+
+    if ((st = ham_cursor_insert (cursor, &key, &record, 0))) {
+      // …
 
 Looking up Database Items with Cursors
 --------------------------------------
@@ -148,12 +138,12 @@ You can use Cursors to search for Database records. The function
 cursor on the item with this key. If the item is not found, the Cursor
 is not modified. The flags parameter is unused - set it to 0.
 
-pre. ham*status*t\
-ham*cursor*find (ham*cursor*t **cursor, ham*key*t**key, ham*record*t
-\*record, ham*u32*t flags);
+    ham_status_t
+    ham_cursor_find (ham_cursor_t *cursor, ham_key_t *key,
+                ham_record_t *record, ham_u32_t flags);
 
 [API reference of
-ham*cursor*find](http://hamsterdb.com/public/scripts/html_www/group__ham__cursor.html#gabb460b8b80d67f574388519576b2c251)
+ham_cursor_find](http://hamsterdb.com/public/scripts/html_www/group__ham__cursor.html#gabb460b8b80d67f574388519576b2c251)
 
 When the Cursor points to a Database item, you can delete the item (with
 `ham_cursor_erase`) or overwrite the record (with
@@ -164,14 +154,14 @@ Overwriting Database Items with Cursors
 
 To overwrite the record of the current item, call `ham_cursor_overwrite`
 with a pointer to a `ham_record_t` structure which contains the new
-record. The third parameter, flags, is unused; set it to 0 .
+record. The third parameter, flags, is unused; set it to 0.
 
-pre. ham*status*t\
-ham*cursor*overwrite (ham*cursor*t **cursor, ham*record*t**record,
-ham*u32*t flags);
+    ham_status_t
+    ham_cursor_overwrite (ham_cursor_t *cursor, ham_record_t *record,
+                ham_u32_t flags);
 
 [API reference of
-ham*cursor*overwrite](http://hamsterdb.com/public/scripts/html_www/group__ham__cursor.html#gae9da6fd465aff00e6b0076ba8f203287)
+ham_cursor_overwrite](http://hamsterdb.com/public/scripts/html_www/group__ham__cursor.html#gae9da6fd465aff00e6b0076ba8f203287)
 
 If you try to overwrite an item while the Cursor does not point to an
 item, hamsterdb returns `HAM_CURSOR_IS_NIL`.
@@ -183,11 +173,11 @@ To delete a record using a Cursor, position the Cursor on the record you
 want to delete, then call `ham_cursor_erase`. The third parameter,
 flags, is unused; set it to 0.
 
-pre. ham*status*t\
-ham*cursor*erase (ham*cursor*t \*cursor, ham*u32*t flags);
+    ham_status_t
+    ham_cursor_erase (ham_cursor_t *cursor, ham_u32_t flags);
 
 [API reference of
-ham*cursor*erase](http://hamsterdb.com/public/scripts/html_www/group__ham__cursor.html#gaf7f093b157f1d98df93fb7358e677cac)
+ham_cursor_erase](http://hamsterdb.com/public/scripts/html_www/group__ham__cursor.html#gaf7f093b157f1d98df93fb7358e677cac)
 
 If you try to delete an item, but the Cursor does not point to an item,
 hamsterdb returns `HAM_CURSOR_IS_NIL`.
@@ -203,11 +193,11 @@ hamsterdb provides a function for cloning an existing Cursor.
 same Database item as the original Cursor and is part of the same
 Transaction.
 
-pre. ham*status*t\
-ham*cursor*clone (ham*cursor*t **src, ham*cursor*t**\*dest);
+    ham_status_t
+    ham_cursor_clone (ham_cursor_t *src, ham_cursor_t **dest);
 
 [API reference for
-ham*cursor*clone](http://hamsterdb.com/public/scripts/html_www/group__ham__cursor.html#gafdf11f0a6098ff4754231cd14cc59984)
+ham_cursor_clone](http://hamsterdb.com/public/scripts/html_www/group__ham__cursor.html#gafdf11f0a6098ff4754231cd14cc59984)
 
 Cloning Cursors is a very cheap operation and does not cost any
 performance.
@@ -219,8 +209,8 @@ When you finished working with a Database Cursor, you have to close and
 free it. This will prevent memory leaks. All Cursors must be closed
 before the Database is closed.
 
-pre. ham*status*t\
-ham*cursor*close (ham*cursor*t \*cursor);
+    ham_status_t
+    ham_cursor_close (ham_cursor_t *cursor);
 
 [API reference of
-ham*cursor*close](http://hamsterdb.com/public/scripts/html_www/group__ham__cursor.html#ga260674c75512d6fe2c10b86e82aabf2b)
+ham_cursor_close](http://hamsterdb.com/public/scripts/html_www/group__ham__cursor.html#ga260674c75512d6fe2c10b86e82aabf2b)

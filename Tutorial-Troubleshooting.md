@@ -17,15 +17,14 @@ But you can overwrite the error handler to catch ALL of the messages and
 handle them on your own, and then you will also see the low-priority
 messages. The following Code installs such an error hander:
 
-pre. void\
-my*own*error\_handler (int level, const char \*message)\
-{\
- printf (“level %d: %s\\n”, level, message);\
-}
+    void
+    my_own_error_handler (int level, const char *message) {
+      printf (“level %d: %s\n”, level, message);
+    }
 
 Then install this handler:
 
-pre. ham*set*errhandler (my*own*error\_handler);
+    ham_set_errhandler (my_own_error_handler);
 
 If you now call a hamsterdb function with an invalid combination of
 flags or other invalid parameters, you will see a message printed to

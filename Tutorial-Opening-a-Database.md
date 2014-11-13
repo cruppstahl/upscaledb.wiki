@@ -4,14 +4,12 @@ Opening a Database
 Opening an existing Database is very similar to creating a new one. To
 open the Database you have to use the API function `ham_env_open_db`.
 
-pre. \
-ham*status*t\
-ham*env*open\_db (ham*env*t **env, ham*db*t****db, ham*u16*t name,
-ham*u32*t flags, \
- ham*parameter*t**parameter);
+    ham_status_t
+    ham_env_open_db (ham_env_t *env, ham_db_t **db, ham_u16_t name,
+                ham_u32_t flags, ham_parameter_t *parameter);
 
 [API reference
-ham*env*open\_db](http://hamsterdb.com/public/scripts/html_www/group__ham__database.html#ga7b1ae31472d71ae215249295457d23f9)
+ham_env_open_db](http://hamsterdb.com/public/scripts/html_www/group__ham__database.html#ga7b1ae31472d71ae215249295457d23f9)
 
 The parameters are very similar to `ham_env_create_db`.
 

@@ -30,11 +30,11 @@ Accessing Remote Databases from your application
 To access a remote server from your application, just specify a URL
 instead of a filename.
 
-`ham_status_t st=ham_env_create(&env, "ham://localhost:8080/customers", 0, 0, 0);`
+`ham_status_t st = ham_env_create(&env, "ham://localhost:8080/customers", 0, 0, 0);`
 
 Alternatively, you can use:
 
-`ham_status_t st=ham_env_open(env, "ham://localhost:8080/customers", 0, 0);`
+`ham_status_t st = ham_env_open(env, "ham://localhost:8080/customers", 0, 0);`
 
 In case of remote Databases/Environments, it does not matter if you use
 `ham_env_create` or `ham_env_open`. In each case the client will only

@@ -23,8 +23,8 @@ When writing a partial record, hamsterdb will write
 `record->size`. When a record is overwritten (see `HAM_OVERWRITE`) with
 a different `record->size`, the record will grow or shrink.
 
-When writing with an invalid combination (the sum of partial*offset +
-partial*size exceeds the total record size), hamsterdb will return
+When writing with an invalid combination (the sum of partial_offset +
+partial_size exceeds the total record size), hamsterdb will return
 `HAM_INV_PARAMETER`.
 
 When reading a partial record, hamsterdb will read
@@ -32,10 +32,10 @@ When reading a partial record, hamsterdb will read
 `record->partial_offset`. The data will be stored in `record->data`. The
 size of the retrieved data is stored in `record->size`.
 
-When reading a part of a record, and the partial*offset exceeds the
+When reading a part of a record, and the partial_offset exceeds the
 total record size, hamsterdb will return `HAM_INV_PARAMETER`. If the sum
-of partial*offset + partial*size exceeds the total record size,
-hamsterdb will limit the partial*size and return the read size in
+of partial_offset + partial_size exceeds the total record size,
+hamsterdb will limit the partial_size and return the read size in
 `record->size`.
 
 Partial access works with all records that are larger than 8 bytes.
@@ -43,3 +43,4 @@ hamsterdb has a very efficient and compact storage for small records
 with a size <= 8 bytes. This storage does not support partial access.
 hamsterdb therefore returns `HAM_INV_PARAMETER` if the `record->size` <=
 8 and the flag `HAM_PARTIAL` is set.
+

@@ -24,29 +24,22 @@ already exists. If none of these flags is specified, `ham_insert` will
 fail with error `HAM_DUPLICATE_KEY` if you insert a key which already
 exists.
 
-pre. ham*status*t\
-ham*db*insert (ham*db*t **db, ham*txn*t**txn, ham*key*t **key,\
- ham*record*t**record, ham*u32*t flags);
+    ham_status_t
+    ham_db_insert (ham_db_t *db, ham_txn_t *txn, ham_key_t *key,
+                    ham_record_t *record, ham_u32_t flags);
 
 [API reference for
-ham*db*insert](http://hamsterdb.com/public/scripts/html_www/group__ham__database.html#ga5bb99ca3c41f069db310123253c1c1fb)
+ham_db_insert](http://hamsterdb.com/public/scripts/html_www/group__ham__database.html#ga5bb99ca3c41f069db310123253c1c1fb)
 
-It is important that you initialize the ham*key*t and ham*record*t
-structures with zeroes before setting the values. The following code
-initializes a key/record pair with the strings “color”/“green” and
-inserts them.
+It is important that you initialize the ham_key_t and ham_record_t
+structures with zeroes before setting the values, or with `ham_make_key` and
+`ham_make_record`. The following code initializes a key/record pair with
+the strings “color”/“green” and inserts them.
 
-pre. ham*key*t key;\
-ham*record*t record;\
-memset (&key, 0, sizeof (key));\
-memset (&record, 0, sizeof (record));\
-.\
-key.data=“color”;\
-key.size=strlen (key.data)+1; /\* +1 for the terminating zero-byte **/\
-record.data=“green”;\
-record.size=strlen +1; /** +1 for the terminating zero-byte \*/\
-.\
-if ((st=ham*db*insert (db, NULL, &key, &record, 0))!=HAM*SUCCESS) {\
- printf \\n", st, ham*strerror (st));\
- exit (–1);\
-}
+    ham_key_t key = ham_make_key((void *)"color", strlen("color") + 1);
+    ham_record_t record = ham_make_record((void *)"color", strlen("color") + 1);
+
+    if ((st = ham_db_insert (db, NULL, &key, &record, 0)) != HAM_SUCCESS) {
+      printf ("error %d (%s)\n", st, ham_strerror (st));
+      exit (–1);
+    }

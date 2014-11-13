@@ -41,11 +41,10 @@ abbreviation.
 
 Source code snippets are printed in a non-proportional font:
 
-pre. int \
-main (int argc, char \*\*argv)\
-{\
- return printf (“hello world\\n”);\
-}
+    int
+    main (int argc, char **argv) {
+      return printf (“hello world\n”);
+    }
 
 Please keep these standards in mind while reading this tutorial.
 

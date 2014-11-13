@@ -45,7 +45,6 @@ than the specified key, whichever of these records is located first.
 Here’s a short example snippet to search for a key or a “very close”
 key:
 
-    ```
     memset (&record, 0, sizeof (record));
     memset (&key, 0, sizeof (key));
     /* fill key */
@@ -53,4 +52,3 @@ key:
     if ((st = ham_db_find (db, NULL, &key, &record, HAM_FIND_NEAR_MATCH))
         != HAM_SUCCESS) {
         // …
-    ```

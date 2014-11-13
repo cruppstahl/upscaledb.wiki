@@ -11,27 +11,23 @@ The second parameter of `ham_db_find` is a Transaction handle; if you do
 not use Transactions, then set this parameter to *NULL*. Transactions
 are covered in a later chapter.
 
-pre. ham*status*t\
-ham*db*find (ham*db*t **db, ham*txn*t**txn, ham*key*t **key,\
- ham*record*t**record, ham*u32*t flags);
+    ham_status_t
+    ham_db_find (ham_db_t *db, ham_txn_t *txn, ham_key_t *key,
+                ham_record_t *record, ham_u32_t flags);
 
 [API reference for
-ham*db*find](http://hamsterdb.com/public/scripts/html_www/group__ham__database.html#ga1385b79dab227fda11bbc80ceb929233)
+ham_db_find](http://hamsterdb.com/public/scripts/html_www/group__ham__database.html#ga1385b79dab227fda11bbc80ceb929233)
 
 The following example looks up the key [color]()
 
-pre. ham*status*t st;\
-ham*key*t key;\
-ham*record*t record;\
-memset (&key, 0, sizeof (key));\
-memset (&record, 0, sizeof (record));\
-key.data=“color”;\
-key.size=strlen (key.data)+1; /\* +1 for the terminating zero-byte \*/\
-.\
-if ((st=ham*db*find (db, NULL, &key, &record, 0))!=HAM*SUCCESS) {\
- printf \\n", st, ham*strerror (st));\
- exit (–1);\
-}
+    ham_status_t st;
+    ham_key_t key = ham_make_key((void *)"color", strlen("color") + 1);;
+    ham_record_t record = {0};
+
+    if ((st = ham_db_find (db, NULL, &key, &record, 0)) != HAM_SUCCESS) {
+      printf ("error %d (%s)\n", st, ham_strerror (st));
+      exit (–1);
+    }
 
 If you followed the tutorial, `ham_db_find` returns error
 `HAM_KEY_NOT_FOUND`, because we deleted the key “color” in the previous
@@ -50,10 +46,11 @@ stored in the Transaction object. Especially when using multiple threads
 it makes sense to have each Thread manipulate its own Transaction
 object.
 
-pre. memset (&record, 0, sizeof (record));\
-record.flags=HAM*RECORD*USER*ALLOC;\
-record.data=malloc ;\
-.\
-if )!=HAM*SUCCESS) {\
- // …\
-}
+    memset (&record, 0, sizeof (record));
+    record.flags = HAM_RECORD_USER_ALLOC;
+    record.data = malloc(64);
+
+    if ((st = ham_db_find (db, NULL, &key, &record, 0)) != HAM_SUCCESS) {
+      printf ("error %d (%s)\n", st, ham_strerror (st));
+      exit (–1);
+    }

@@ -10,13 +10,12 @@ an Environment handle with `ham_env_create` or `ham_env_open`. Secondly,
 use this handle to create a Database file with `ham_env_create_db`. The
 functions are declared in hamsterdb.h as follows:
 
-pre. ham*status*t\
-ham*env*create\_db (ham*env*t **env, ham*db*t****db, ham*u16*t name,
-ham*u32*t flags,\
- ham*parameter*t**param);
+    ham_status_t
+    ham_env_create_db (ham_env_t *env, ham_db_t **db, ham_u16_t name,
+                ham_u32_t flags, ham_parameter_t *param);
 
 [API reference:
-ham*env*create\_db](http://hamsterdb.com/public/scripts/html_www/group__ham__database.html#ga24245a31681e5987a0d71c04ff953ea3)
+ham_env_create_db](http://hamsterdb.com/public/scripts/html_www/group__ham__database.html#ga24245a31681e5987a0d71c04ff953ea3)
 
 `ham_env_create_db` receives several obvious parameters (name, flags and
 the file mode) and a list of non-obvious ones in `param`. These
@@ -36,29 +35,26 @@ keys or extended keys.
 
 Here is the code to create a new file.
 
-pre. \
-\#include <stdio.h> // for printf\
-\#include <stdlib.h> // for exit\
-\#include <ham/hamsterdb.h>\
-.\
-int \
-main (int argc, char ****argv)\
-{\
- ham*status*t st;\
- ham*db*t**db;\
- ham*env*t**env;\
- .\
- if ((st=ham*env*create (&env, “test.db”, 0, 0664, 0))!=HAM*SUCCESS) {\
- printf \\n“, st, ham*strerror );\
- exit ;\
- }\
- .\
- if )!=HAM*SUCCESS) {\
- printf (”ham*env*create*db failed: %d (%s)\\n", st, ham\_strerror
-(st));\
- exit (–1);\
- }\
- // …
+    #include <stdio.h> // for printf
+    #include <stdlib.h> // for exit
+    #include <ham/hamsterdb.h>
+    
+    int
+    main (int argc, char **argv) {
+      ham_status_t st;
+      ham_db_t *db;
+      ham_env_t *env;
+      
+      if ((st = ham_env_create (&env, “test.db”, 0, 0664, 0)) != HAM_SUCCESS) {
+        printf ("error %d (%s)\n“, st, ham_strerror(st));
+        exit (-1);
+      }
+
+      if ((st = ham_env_create_db(env, &db, 1, 0, 0)) != HAM_SUCCESS) {
+        printf (”ham_env_create_db failed: %d (%s)\n", st, ham_strerror(st));
+        exit (–1);
+      }
+      // …
 
 In the sample code, the `flags` parameter is *NULL*; no flags are
 specified. To get a list of all available flags, either see the
@@ -82,7 +78,8 @@ To create a Record Number Database, call `ham_env_create` with the flag
 
 Here is a small snippet showing how to create a Record Number Database:
 
-pre. if ((st=ham*env*create*db )!=HAM*SUCCESS) {\
- printf ("ham*env*create*db failed: %d \\n", st, ham*strerror (st));\
- exit (–1);\
-}
+    if ((st = ham_env_create_db(env, &db, 1, HAM_RECORD_NUMBER, 0)
+            != HAM_SUCCESS) {
+      printf ("ham_env_create_db failed: %d (%s)\n", st, ham_strerror(st));
+      exit (–1);
+    }
