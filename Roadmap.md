@@ -19,25 +19,23 @@ Compression should be available...
 ### ~~ Improve performance for remote access~~
    * need to get rid of ProtocolBuffers - too slow
 
-### Python API
-
-### Delta updates
-   -> described in the TODO file
+### ~~ Python API ~~
 
 ### Bulk updates
 
-### lightweight compression for the keys
-   * ~~using any of the above algorithms (snappy, zlib, lzo, lzf)~~
-   * prefix compression (requires delta updates, bulk updates)
-   * bitmap compression for integers
+### Preallocate file space
+
+### Prefix compression (w/ fast random inserts/lookups)
+
+### Database Concurrency
+This requirement is covered in a separate design document: [[Concurrency design]].
 
 ### Hot backups
   -> described in the TODO file
+  - also to hdfs!
 
-### Database Concurrency
-Requirement: a single database access should be wait-free and non-blocking. 
-
-This requirement is covered in a separate design document: [[Concurrency design]].
+### Delta updates
+   -> described in the TODO file
 
 ### Preallocate file space
 When creating a file, add a new PARAM option which allows to preallocate index storage for N keys. These pages should be aligned in a way that is optimized for CPU caches. The key word is "cache oblivious btree", and there are many research papers:
