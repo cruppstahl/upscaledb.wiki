@@ -26,7 +26,7 @@ supported through wrapper interfaces.
   * The C API -> [[Api C]]
   * The C++ API -> [[Api C++]]
   * The Java API -> [[Api Java]]
-  * The .NET API -> [[Api DotNET]]
+  * The .NET API -> [[Api .NET]]
   * The Python API -> [[Api Python]]
   * The Erlang API -> [[Api Erlang]]
   * The Google Protocol Buffer API -> [[Api Protobuf]]
