@@ -23,11 +23,11 @@ The FAQ provide answers about programming and tuning hamsterdb. [[FAQ]]
 hamsterdb is a native library with an ANSI C interface. Other languages are
 supported through wrapper interfaces.
 
-  * The C API [[Api C]]
-  * The C++ API [[Api Cpp]]
-  * The Java API [[Api Java]]
-  * The .NET API [[Api .NET]]
-  * The Python API [[Api Python]]
-  * The Erlang API [[Api Erlang]]
-  * The Google Protocol Buffer API [[Api Protobuf]]
+  * The C API -> [[Api C]]
+  * The C++ API -> [[Api C++]]
+  * The Java API -> [[Api Java]]
+  * The .NET API -> [[Api DotNET]]
+  * The Python API -> [[Api Python]]
+  * The Erlang API -> [[Api Erlang]]
+  * The Google Protocol Buffer API -> [[Api Protobuf]]
 
