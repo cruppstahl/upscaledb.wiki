@@ -1,21 +1,77 @@
 This is not yet a design, rather a sketch book for ideas.
 
-### Objectives
-The concurrency vision for hamsterdb works as follows:
-1. There are multiple readers and multiple writers
-1. writers only modify the cached pages
-    1. preferably by attaching delta updates
-    1. ... or attaching a TransactionOperation
-1. periodically, the modified pages are flushed to disk -> in background!
-1. if transactions are enabled then the changeset is flushed to disk -> in background!
-1. Delta Updates are merged in background, preferably in parallel (blocking reads, but allowing
-    for more DUs to be attached)
+## VISION
+  - multiple readers, multiple writers
+  - writers are using delta updates whenever possible
+  - major operations are performed in background
+  - do not block anything while I/O is performed!
+  - try to be non-atomic as much as possible
+  - avoid mutable state as much as possible
 
-### Implementation
-1. ~~Freelist becomes obsolete (it costs lots of performance)~~ - done
-1. remove TransactionOperations from the txn-code; rename to DeltaUpdate
-1. Delta Updates are managed internally in the node, applied asynchronously
-1. A TransactionOperation can become a DeltaUpdate without requiring blocking allocations
+- preparations
+    - need very fast (exclusive) latches
+        http://preshing.com/20120226/roll-your-own-lightweight-mutex/
+        boost/smart_ptr/detail/spinlock*
+    - need atomic functions/macros/variables
+
+- move "purge cache" into background
+    1) page list is not modified while it is traversed/modified
+        - the purger will traverse the list only from back to front
+        - the list's operation are only atomic regarding back to front
+            traversals, not reverse
+        - the purger must not modify the list; it will only unmap/free the
+            page buffer!
+    2) it must be an atomic operation to lock the page as "in use" and to
+        check this lock!
+    3) PageManager: when fetching a page that is currently flushed to disk:
+        wait till flush is finished, then return the page
+
+- reduce the functions which modify the pages; all other functions just get
+    a const page
+
+- support multiple worker threads which perform I/O
+
+- one lock per database
+    1) use shared lock on Environment (really required? can we avoid this?)
+    2) use exclusive lock on Database
+        - how to return temporary data to the user and avoid race conditions?
+        - which modules are shared between threads?
+            1base/error
+            1errorinducer
+            1mem
+            2config
+            2device
+            3blob_manager
+            3cache
+            3changeset
+            3journal
+            3page_manager
+            4env
+    3) use thread-exclusive locks on Cursor, Transaction
+    4) requires multiple change sets: one per operation/transaction
+    5) try to NOT share blob pages between databases?
+    6) split the whole code base into "modules", define their behaviour
+        regarding locking; implement and document
+    7) what about db->set_error?
+
+- erase db: mark db as deleted, delete pages/blobs in background
+    - is the page-per-database-list still required?
+
+- flush committed transactions in background
+
+- prefetch index in background
+
+- merge pages in background
+
+- split pages non-blocking, i.e. have multiple versions of a page, then
+    perform an atomic split by swapping pointers
+
+- introduce delta updates
+    - they get merged by the purger thread whenever the page is flushed,
+        or sync. whenever space is needed or a split is required
+    - committed transactions are transformed to delta updates
+
+
 1. Remove structural dependencies (i.e. linked lists between databases, transactions, cursors, pages...)
 1. Refactor and make atomic:
     1. PageManager
@@ -30,10 +86,7 @@ The concurrency vision for hamsterdb works as follows:
 1. Apply delta updates in background ("janitor")
 
 ### Notes
-Each API function locks at least one object:
-   * Environment (usually a shared lock, but ham_env_close locks exclusively)
-   * Database (usually a shared lock, but ham_db_close locks exclusively)
-   * Others (Cursor, Transaction) - always exclusive locks
+Environment and Database objects are non-blocking. Cursors and Transactions lock exclusively as soon as they are used.
 
 Internally, all shared state has to be eliminated or transformed into read-only state (With atomic updates). This includes
    * Cache/Page list in the Page Manager
