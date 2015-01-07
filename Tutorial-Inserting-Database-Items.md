@@ -26,10 +26,10 @@ exists.
 
     ham_status_t
     ham_db_insert (ham_db_t *db, ham_txn_t *txn, ham_key_t *key,
-                    ham_record_t *record, ham_u32_t flags);
+                    ham_record_t *record, uint32_t flags);
 
 [API reference for
-ham_db_insert](http://hamsterdb.com/public/scripts/html_www/group__ham__database.html#ga5bb99ca3c41f069db310123253c1c1fb)
+ham_db_insert](http://files.hamsterdb.com/scripts/html_www/group__ham__database.html#ga5bb99ca3c41f069db310123253c1c1fb)
 
 It is important that you initialize the ham_key_t and ham_record_t
 structures with zeroes before setting the values, or with `ham_make_key` and

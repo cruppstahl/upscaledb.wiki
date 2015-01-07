@@ -125,7 +125,7 @@ C API usage:
 
 ~~~
     ham_parameter_t params[] = {
-      {HAM_PARAM_ENCRYPTION_KEY, (ham_u8_t *)"secretkey"},
+      {HAM_PARAM_ENCRYPTION_KEY, (uint8_t *)"secretkey"},
       {0, 0}
     };
     ham_env_t *env;

@@ -103,10 +103,10 @@ Otherwise it returns the number of duplicate keys.
 
     ham_status_t
     ham_cursor_get_duplicate_count (ham_cursor_t *cursor,
-                ham_size_t *count, ham_u32_t flags);
+                ham_size_t *count, uint32_t flags);
 
 [API reference for
-ham_cursor_get_duplicate_count](http://hamsterdb.com/public/scripts/html_www/group__ham__cursor.html#ga4f17e3304e9d5cbe30a7798bf719cfc6)
+ham_cursor_get_duplicate_count](http://files.hamsterdb.com/scripts/html_www/group__ham__cursor.html#ga4f17e3304e9d5cbe30a7798bf719cfc6)
 
 Here is an example which prints the number of duplicate keys of the item
 identified by “numbers”.

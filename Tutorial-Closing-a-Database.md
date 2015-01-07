@@ -16,10 +16,10 @@ specified. Otherwise you have to call `ham_cursor_close` on each opened
 Cursor to avoid memory leaks.
 
     ham_status_t
-    ham_db_close (ham_db_t *db, ham_u32_t flags);
+    ham_db_close (ham_db_t *db, uint32_t flags);
 
 [API reference of
-ham_db_close](http://hamsterdb.com/public/scripts/html_www/group__ham__database.html#gac0e1e492c2b36e2ae0e87d0c0ff6e04e)
+ham_db_close](http://files.hamsterdb.com/scripts/html_www/group__ham__database.html#gac0e1e492c2b36e2ae0e87d0c0ff6e04e)
 
 The following snippet closes the Database, and automatically closes all
 open Cursors.

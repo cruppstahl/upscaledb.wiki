@@ -11,11 +11,11 @@ use this handle to create a Database file with `ham_env_create_db`. The
 functions are declared in hamsterdb.h as follows:
 
     ham_status_t
-    ham_env_create_db (ham_env_t *env, ham_db_t **db, ham_u16_t name,
-                ham_u32_t flags, ham_parameter_t *param);
+    ham_env_create_db (ham_env_t *env, ham_db_t **db, uint16_t name,
+                uint32_t flags, ham_parameter_t *param);
 
 [API reference:
-ham_env_create_db](http://hamsterdb.com/public/scripts/html_www/group__ham__database.html#ga24245a31681e5987a0d71c04ff953ea3)
+ham_env_create_db](http://files.hamsterdb.com/scripts/html_www/group__ham__database.html#ga24245a31681e5987a0d71c04ff953ea3)
 
 `ham_env_create_db` receives several obvious parameters (name, flags and
 the file mode) and a list of non-obvious ones in `param`. These

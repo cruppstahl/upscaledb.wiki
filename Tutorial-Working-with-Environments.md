@@ -26,11 +26,11 @@ allocates an Environment handle (of type `ham_env_t`). All functions are
 declared in *include/ham/hamsterdb.h* as follows:
 
     ham_status_t
-    ham_env_create (ham_env_t **env, const char *filename, ham_u32_t flags,
-                ham_u32_t mode, const ham_parameter_t *param);
+    ham_env_create (ham_env_t **env, const char *filename, uint32_t flags,
+                uint32_t mode, const ham_parameter_t *param);
 
 [API reference for
-ham_env_create](http://hamsterdb.com/public/scripts/html_www/group__ham__env.html#ga033111f8bf983b5d6275ce84dce3d841)
+ham_env_create](http://files.hamsterdb.com/scripts/html_www/group__ham__env.html#ga033111f8bf983b5d6275ce84dce3d841)
 
 The parameter `param` is a variable length parameter list; the
 parameters `HAM_PARAM_PAGESIZE`, `HAM_PARAM_CACHESIZE` and
@@ -90,10 +90,10 @@ creating an Environment. The file is opened with `ham_env_open`.
 
     ham_status_t
     ham_env_open (ham_env_t **env, const char *filename,
-                ham_u32_t flags, ham_parameter_t *param);
+                uint32_t flags, ham_parameter_t *param);
 
 [API reference for
-ham_env_open](http://hamsterdb.com/public/scripts/html_www/group__ham__env.html#ga4dbe3a84324f142a7c2344c33314d9b5)
+ham_env_open](http://files.hamsterdb.com/scripts/html_www/group__ham__env.html#ga4dbe3a84324f142a7c2344c33314d9b5)
 
 `param` is a variable parameter list. Usually you can set this parameter
 to *NULL*. See the section “Creating an Environment” for more
@@ -111,11 +111,11 @@ To create a new Database in an Environment, you need a valid Environment
 handle. Then call `ham_env_create_db` with this Environment handle.
 
     ham_status_t
-    ham_env_create_db (ham_env_t *env, ham_db_t **db, ham_u16_t name,
-                ham_u32_t flags, ham_parameter_t *params);
+    ham_env_create_db (ham_env_t *env, ham_db_t **db, uint16_t name,
+                uint32_t flags, ham_parameter_t *params);
 
 [API reference of
-ham_env_create_db](http://hamsterdb.com/public/scripts/html_www/group__ham__env.html#ga5934b6a7c9457afd0ff2c19dd9c6db15)
+ham_env_create_db](http://files.hamsterdb.com/scripts/html_www/group__ham__env.html#ga5934b6a7c9457afd0ff2c19dd9c6db15)
 
 The third parameter of `ham_env_create_db` is the name of the new
 Database – a unique identifier in this Environment. The values 0 and
@@ -209,8 +209,8 @@ To open an existing Database in an Environment, you need a valid
 Environment handle. Then call `ham_env_open_db` with this handle.
 
     ham_status_t
-    ham_env_open_db (ham_env_t *env, ham_db_t **db, ham_u16_t name, 
-                ham_u32_t flags, ham_parameter_t *params);
+    ham_env_open_db (ham_env_t *env, ham_db_t **db, uint16_t name, 
+                uint32_t flags, ham_parameter_t *params);
 
 The third parameter of `ham_env_open_db` is the name of the new
 Database. This name was specified when creating the Database with
@@ -238,11 +238,11 @@ You can rename Databases in an Environment with `ham_env_rename_db`.
 This function is declared as follows:
 
     ham_status_t
-    ham_env_rename_db (ham_env_t *env, ham_u16_t oldname,
-                ham_u16_t newname, ham_u32_t flags);
+    ham_env_rename_db (ham_env_t *env, uint16_t oldname,
+                uint16_t newname, uint32_t flags);
 
 [API reference for
-ham_env_rename_db](http://hamsterdb.com/public/scripts/html_www/group__ham__env.html#ga07a3749e3dfa88138c3056e5052bb96a)
+ham_env_rename_db](http://files.hamsterdb.com/scripts/html_www/group__ham__env.html#ga07a3749e3dfa88138c3056e5052bb96a)
 
 No error occurs if the Database with the original name is already open.
 
@@ -261,10 +261,10 @@ operation, because all the allocated file pages are moved to the
 freelist, in order to reuse them at a later stage.
 
     ham_status_t
-    ham_env_erase_db (ham_env_t *env, ham_u16_t name, ham_u32_t flags);
+    ham_env_erase_db (ham_env_t *env, uint16_t name, uint32_t flags);
 
 [API reference for
-ham_env_erase\_db](http://hamsterdb.com/public/scripts/html_www/group__ham__env.html#ga4ceb71003291e9eabe2df7140c89610c)
+ham_env_erase\_db](http://files.hamsterdb.com/scripts/html_www/group__ham__env.html#ga4ceb71003291e9eabe2df7140c89610c)
 
 It is not possible to call this function on an In-Memory Environment.
 For In-Memory Environments, it is sufficient to just close the Database
@@ -281,10 +281,10 @@ The flag `HAM_AUTO_CLEANUP` automatically closes all open Databases (and
 their Cursors) of this Environment. Otherwise you have to call
 `ham_db_close` for each opened Database to avoid memory leaks.
 
-    ham_status_t ham_env_close (ham_env_t *env, ham_u32_t flags);
+    ham_status_t ham_env_close (ham_env_t *env, uint32_t flags);
 
 [API reference for
-ham_env_close](http://hamsterdb.com/public/scripts/html_www/group__ham__env.html#gaec7ee5ca832fa06438b4806ae5e096c4)
+ham_env_close](http://files.hamsterdb.com/scripts/html_www/group__ham__env.html#gaec7ee5ca832fa06438b4806ae5e096c4)
 
 The following code will close the Environment handle and all associated
 Database handles.

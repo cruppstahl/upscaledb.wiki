@@ -14,11 +14,11 @@ function has to take place immediately after you created or opened the
 Database, and before you search, insert or erase keys!
 
     typedef int (*ham_compare_func_t)(ham_db_t **db,
-            const ham_u8_t *lhs, ham_size_t *lhs_length,
-            const ham_u8_t *rhs, ham_size_t *rhs_length);
+            const uint8_t *lhs, ham_size_t *lhs_length,
+            const uint8_t *rhs, ham_size_t *rhs_length);
 
 [API reference of
-ham_db_set_compare_func](http://hamsterdb.com/public/scripts/html_www/group__ham__database.html#ga0fa5d7a6c42e161d07075cbfa157834d)
+ham_db_set_compare_func](http://files.hamsterdb.com/scripts/html_www/group__ham__database.html#ga0fa5d7a6c42e161d07075cbfa157834d)
 
 The callback function receives four parameters: the “left-hand side” and
 the “right-hand side” of the compare operation. It returns –1 if the
@@ -39,8 +39,8 @@ endianness of the data is ignored.
     #include <stdlib.h> // for exit
     #include <ham/hamsterdb.h>
     static int
-    my_int_compare (ham_db_t *db, ham_u8_t *lhs, ham_size_t lhs_size,
-                    ham_u8_t *rhs, ham_size_t rhs_size) {
+    my_int_compare (ham_db_t *db, uint8_t *lhs, ham_size_t lhs_size,
+                    uint8_t *rhs, ham_size_t rhs_size) {
       int nlhs = *lhs;
       int nrhs = *(int *)rhs;
       if (nlhs < nrhs) return –1;

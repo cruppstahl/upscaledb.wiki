@@ -57,7 +57,7 @@ API documentation is available for reading online at
 Unlike this tutorial, it covers the API in full detail. The API
 documentation was generated with Doxygen, a source code documentation
 tool. It is based on the header file
-[hamsterdb.h](http://hamsterdb.com/public/scripts/html_www/hamsterdb_8h.html),
+[hamsterdb.h](http://files.hamsterdb.com/scripts/html_www/hamsterdb_8h.html),
 part of the hamsterdb Embedded Storage source.
 
 Obtaining the Most Recent Versions

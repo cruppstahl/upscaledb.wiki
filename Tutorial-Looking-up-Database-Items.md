@@ -13,10 +13,10 @@ are covered in a later chapter.
 
     ham_status_t
     ham_db_find (ham_db_t *db, ham_txn_t *txn, ham_key_t *key,
-                ham_record_t *record, ham_u32_t flags);
+                ham_record_t *record, uint32_t flags);
 
 [API reference for
-ham_db_find](http://hamsterdb.com/public/scripts/html_www/group__ham__database.html#ga1385b79dab227fda11bbc80ceb929233)
+ham_db_find](http://files.hamsterdb.com/scripts/html_www/group__ham__database.html#ga1385b79dab227fda11bbc80ceb929233)
 
 The following example looks up the key [color]()
 

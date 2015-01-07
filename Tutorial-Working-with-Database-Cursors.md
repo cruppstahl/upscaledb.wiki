@@ -26,10 +26,10 @@ is the declaration of the function:
 
     ham_status_t
     ham_cursor_create (ham_cursor_t **cursor, ham_db_t *db,
-                ham_txn_t *txn, ham_u32_t flags);
+                ham_txn_t *txn, uint32_t flags);
 
 [API reference of
-ham_cursor_create](http://hamsterdb.com/public/scripts/html_www/group__ham__cursor.html#ga37c8ab3ca9b6005de5cb2c48659fa67f)
+ham_cursor_create](http://files.hamsterdb.com/scripts/html_www/group__ham__cursor.html#ga37c8ab3ca9b6005de5cb2c48659fa67f)
 
 And here is an example of the usage; it creates a Cursor which can
 operate on the Database db:
@@ -55,10 +55,10 @@ function:
 
     ham_status_t
     ham_cursor_move (ham_cursor_t *cursor, ham_key_t *key,
-            ham_record_t *record, ham_u32_t flags);
+            ham_record_t *record, uint32_t flags);
 
 [API reference of
-ham_cursor_move](http://hamsterdb.com/public/scripts/html_www/group__ham__cursor.html#gabed22a217e561c77850928292409d8b8)
+ham_cursor_move](http://files.hamsterdb.com/scripts/html_www/group__ham__cursor.html#gabed22a217e561c77850928292409d8b8)
 
 This function sets the Cursor to the type which is specified in the
 flags. This can be one of `HAM_CURSOR_FIRST`, `HAM_CURSOR_LAST`,
@@ -116,10 +116,10 @@ the Cursor is not modified. Here is the declaration of
 
     ham_status_t
     ham_cursor_insert (ham_cursor_t *cursor, ham_key_t *key,
-            ham_record_t *record, ham_u32_t flags);
+            ham_record_t *record, uint32_t flags);
 
 [API reference of
-ham_cursor_insert](http://hamsterdb.com/public/scripts/html_www/group__ham__cursor.html#ga4e2861736763d02a2a04f01ee787c37a)
+ham_cursor_insert](http://files.hamsterdb.com/scripts/html_www/group__ham__cursor.html#ga4e2861736763d02a2a04f01ee787c37a)
 
 And here is an example of the usage; it inserts the key “hello” and the
 record "world".
@@ -140,10 +140,10 @@ is not modified. The flags parameter is unused - set it to 0.
 
     ham_status_t
     ham_cursor_find (ham_cursor_t *cursor, ham_key_t *key,
-                ham_record_t *record, ham_u32_t flags);
+                ham_record_t *record, uint32_t flags);
 
 [API reference of
-ham_cursor_find](http://hamsterdb.com/public/scripts/html_www/group__ham__cursor.html#gabb460b8b80d67f574388519576b2c251)
+ham_cursor_find](http://files.hamsterdb.com/scripts/html_www/group__ham__cursor.html#gabb460b8b80d67f574388519576b2c251)
 
 When the Cursor points to a Database item, you can delete the item (with
 `ham_cursor_erase`) or overwrite the record (with
@@ -158,10 +158,10 @@ record. The third parameter, flags, is unused; set it to 0.
 
     ham_status_t
     ham_cursor_overwrite (ham_cursor_t *cursor, ham_record_t *record,
-                ham_u32_t flags);
+                uint32_t flags);
 
 [API reference of
-ham_cursor_overwrite](http://hamsterdb.com/public/scripts/html_www/group__ham__cursor.html#gae9da6fd465aff00e6b0076ba8f203287)
+ham_cursor_overwrite](http://files.hamsterdb.com/scripts/html_www/group__ham__cursor.html#gae9da6fd465aff00e6b0076ba8f203287)
 
 If you try to overwrite an item while the Cursor does not point to an
 item, hamsterdb returns `HAM_CURSOR_IS_NIL`.
@@ -174,10 +174,10 @@ want to delete, then call `ham_cursor_erase`. The third parameter,
 flags, is unused; set it to 0.
 
     ham_status_t
-    ham_cursor_erase (ham_cursor_t *cursor, ham_u32_t flags);
+    ham_cursor_erase (ham_cursor_t *cursor, uint32_t flags);
 
 [API reference of
-ham_cursor_erase](http://hamsterdb.com/public/scripts/html_www/group__ham__cursor.html#gaf7f093b157f1d98df93fb7358e677cac)
+ham_cursor_erase](http://files.hamsterdb.com/scripts/html_www/group__ham__cursor.html#gaf7f093b157f1d98df93fb7358e677cac)
 
 If you try to delete an item, but the Cursor does not point to an item,
 hamsterdb returns `HAM_CURSOR_IS_NIL`.
@@ -197,7 +197,7 @@ Transaction.
     ham_cursor_clone (ham_cursor_t *src, ham_cursor_t **dest);
 
 [API reference for
-ham_cursor_clone](http://hamsterdb.com/public/scripts/html_www/group__ham__cursor.html#gafdf11f0a6098ff4754231cd14cc59984)
+ham_cursor_clone](http://files.hamsterdb.com/scripts/html_www/group__ham__cursor.html#gafdf11f0a6098ff4754231cd14cc59984)
 
 Cloning Cursors is a very cheap operation and does not cost any
 performance.
@@ -213,4 +213,4 @@ before the Database is closed.
     ham_cursor_close (ham_cursor_t *cursor);
 
 [API reference of
-ham_cursor_close](http://hamsterdb.com/public/scripts/html_www/group__ham__cursor.html#ga260674c75512d6fe2c10b86e82aabf2b)
+ham_cursor_close](http://files.hamsterdb.com/scripts/html_www/group__ham__cursor.html#ga260674c75512d6fe2c10b86e82aabf2b)

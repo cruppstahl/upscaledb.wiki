@@ -11,10 +11,10 @@ do not use Transactions, then set this parameter to *NULL*. Transactions
 are covered in a later chapter.
 
     ham_status_t
-    ham_db_erase(ham_db_t *db, ham_txn_t *txn, ham_key_t *key, ham_u32_t flags);
+    ham_db_erase(ham_db_t *db, ham_txn_t *txn, ham_key_t *key, uint32_t flags);
 
 [API reference for
-ham_db_erase](http://hamsterdb.com/public/scripts/html_www/group__ham__database.html#ga79acbb3f8c06f28b089b9d86cae707db)
+ham_db_erase](http://files.hamsterdb.com/scripts/html_www/group__ham__database.html#ga79acbb3f8c06f28b089b9d86cae707db)
 
 The following example deletes the item with the key [color]()
 
