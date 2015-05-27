@@ -8,8 +8,8 @@ In addition, creating deep copies of locked pages leads to test failures, and va
 locking/latching system and implement it.
 
 ### PRO: zint32 compression
-   -> add PFOR compression (scalar + SIMD)
-   -> implement custom insert function for StreamVbyte (scalar + SIMD)
+   * add PFOR compression (scalar + SIMD)
+   * implement custom insert function for StreamVbyte (scalar + SIMD)
 
 ### Win32 I/O is slow - why? create benchmarks, test programs
 
@@ -24,10 +24,15 @@ locking/latching system and implement it.
        2(1):385–394, 2009.  
 
 ### Delta updates
-   -> described in the TODO file
+Described in the TODO file
+
+### Support pages with different sizes (at least per database)
+
+### PRO: compress page IDs
 
 ### Database Concurrency
 This requirement is covered in a separate design document: [[Concurrency design]].
+Also see: PALM VLDB '11: Latch-free B+Tree on Many-Cores
 
 ### PRO: Prefix compression (w/ fast random inserts/lookups)
 
