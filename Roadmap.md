@@ -1,47 +1,35 @@
-See [[RoadmapDone]] for the things that were already implemented.
+### Clean up multithreading implementation
 
-### heavy-weight Compression ###
-Different libraries should be supported:
-   * ~~snappy~~
-   * ~~lzf~~
-   * ~~lzo~~
-   * ~~zlib~~
+The worker thread currently has issues if the cache size is very small:
 
-Compression should be available...
-   * ~~for the journal~~
-   * ~~for the records~~
-   * ~~for the keys~~
+    ./ham_bench --cache=50
 
-### ~~hola - hamsterdb online analytical functions~~
-   * An API for performing COUNT ... [where], COUNT DISTINCT ... [where], SELECT, SUM, AVERAGE
-   * implemented in 2.1.8
+In addition, creating deep copies of locked pages leads to test failures, and valgrind reports many issues about threads unlocking foreign mutexes. Come up with a very clean design of the
+locking/latching system and implement it.
 
-### ~~ Improve performance for remote access~~
-   * need to get rid of ProtocolBuffers - too slow
+### PRO: zint32 compression
+   -> add PFOR compression (scalar + SIMD)
+   -> implement custom insert function for StreamVbyte (scalar + SIMD)
 
-### ~~ Python API ~~
+### Win32 I/O is slow - why? create benchmarks, test programs
 
-### Bulk updates
-
-### Preallocate file space
-
-### Prefix compression (w/ fast random inserts/lookups)
-
-### Database Concurrency
-This requirement is covered in a separate design document: [[Concurrency design]].
-
-### Hot backups
-  -> described in the TODO file
-  - also to hdfs!
+### PRO: improve performance of SIMD lookups
+   * look into SIMD Galloping Search (Lemire et al)
+   * B. Schlegel, R. Gemulla, and W. Lehner. k-ary search on modern
+       processors. In DaMoN, pages 52–60, 2009.
+   * J. Zhou and K. A. Ross. Implementing database operations using simd
+       instructions. In SIGMOD Conference, pages 145–156, 2002.
+   * T. Willhalm, N. Popovici, Y. Boshmaf, H. Plattner, et al. Simd-scan:
+       Ultra fast in-memory scan using vector processing units. PVLDB,
+       2(1):385–394, 2009.  
 
 ### Delta updates
    -> described in the TODO file
 
-### Preallocate file space
-When creating a file, add a new PARAM option which allows to preallocate index storage for N keys. These pages should be aligned in a way that is optimized for CPU caches. The key word is "cache oblivious btree", and there are many research papers:
-http://www.cc.gatech.edu/~bader/COURSES/UNM/ece637-Fall2003/papers/BDF00.pdf, http://www.cs.cmu.edu/~jfineman/cobtree.pdf, http://arxiv.org/pdf/1307.5899.pdf.
+### Database Concurrency
+This requirement is covered in a separate design document: [[Concurrency design]].
 
-At creation, the index is pre-allocated and the space required by the index is reserved for index page allocations (and nothing else!). Also, the whole file can be mmapped, instead of using read(2). A distribution function then returns the offset of a page in this reserved space.
+### PRO: Prefix compression (w/ fast random inserts/lookups)
 
 ### MySQL support
 Create a MySQL backend for hamsterdb.
