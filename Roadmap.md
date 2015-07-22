@@ -1,17 +1,31 @@
-### Clean up multithreading implementation
-
-The worker thread currently has issues if the cache size is very small:
-
-    ./ham_bench --cache=50
-
-In addition, creating deep copies of locked pages leads to test failures, and valgrind reports many issues about threads unlocking foreign mutexes. Come up with a very clean design of the
-locking/latching system and implement it.
-
 ### PRO: zint32 compression
-   * add PFOR compression (scalar + SIMD)
-   * implement custom insert function for StreamVbyte (scalar + SIMD)
+   * in process, nearly done
 
-### Win32 I/O is slow - why? create benchmarks, test programs
+### Rebranding
+
+### Win32 I/O is slow - why?
+might be related to the background thread. investigate!
+
+### Delta updates
+Described in the TODO file
+
+### Prefix compression
+also release as a standalone library, just like libfor
+
+### Compressed record IDs
+described in TODO file
+
+### Record compression
+also release as a standalone library, just like libfor
+
+### Support pages with different sizes
+it might be enough if each database can have a different index size and a different blob size; also, the header page should be fixed length
+
+### Database Concurrency
+This requirement is covered in a separate design document: [[Concurrency design]].
+Also see: PALM VLDB '11: Latch-free B+Tree on Many-Cores
+
+### create a MySQL backend
 
 ### PRO: improve performance of SIMD lookups
    * look into SIMD Galloping Search (Lemire et al)
@@ -23,21 +37,9 @@ locking/latching system and implement it.
        Ultra fast in-memory scan using vector processing units. PVLDB,
        2(1):385–394, 2009.  
 
-### Delta updates
-Described in the TODO file
 
-### Support pages with different sizes (at least per database)
 
-### PRO: compress page IDs
 
-### Database Concurrency
-This requirement is covered in a separate design document: [[Concurrency design]].
-Also see: PALM VLDB '11: Latch-free B+Tree on Many-Cores
-
-### PRO: Prefix compression (w/ fast random inserts/lookups)
-
-### MySQL support
-Create a MySQL backend for hamsterdb.
 
 ### Scans
 
